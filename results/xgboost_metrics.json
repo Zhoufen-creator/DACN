@@ -4,13 +4,11 @@
   "seed": 42,
   "drop_duplicates": true,
   "params": {
-    "n_estimators": 600,
+    "n_estimators": 400,
     "learning_rate": 0.05,
     "max_depth": 6,
     "subsample": 0.8,
     "colsample_bytree": 0.8,
-    "eval_metric": "aucpr",
-    "early_stopping_rounds": 50,
     "tree_method": "hist",
     "n_jobs": -1
   },
@@ -32,18 +30,18 @@
     }
   },
   "metrics": {
-    "threshold": 0.9637947082519531,
-    "precision": 0.9166666666666666,
-    "recall": 0.7432432432432432,
-    "f1": 0.8208955223880597,
-    "roc_auc": 0.9726961309841744,
-    "pr_auc": 0.792782618069381,
-    "tp": 55,
-    "fp": 5,
-    "fn": 19,
-    "tn": 56667,
-    "train_time_s": 17.375928399999907,
-    "infer_ms_per_1k": 2.6401279385346563,
-    "latency_ms_single": 1.285454999999729
+    "threshold": 0.9593074917793274,
+    "precision": 0.9,
+    "recall": 0.7297297297297297,
+    "f1": 0.8059701492537313,
+    "roc_auc": 0.9727466826651608,
+    "pr_auc": 0.7904611769759702,
+    "tp": 54,
+    "fp": 6,
+    "fn": 20,
+    "tn": 56666,
+    "train_time_s": 3.2544840999998996,
+    "infer_ms_per_1k": 0.9976491735079182,
+    "latency_ms_single": 0.5114849999995386
   }
 }

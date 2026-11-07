@@ -48,8 +48,8 @@
       "intercept": -0.1047774117290511
     },
     "XGBoost": {
-      "coef": 0.6041322350502014,
-      "intercept": -1.7146217823028564
+      "coef": 0.6566223502159119,
+      "intercept": -1.723246693611145
     }
   },
   "calibration": [
@@ -72,17 +72,17 @@
     {
       "model": "XGBoost",
       "giai đoạn": "Trước hiệu chuẩn",
-      "Brier": 0.0004594393540173769,
-      "Log loss": 0.003442066488787532,
-      "p dự đoán TB": 0.0012212307192385197,
+      "Brier": 0.0004621769767254591,
+      "Log loss": 0.0032283368054777384,
+      "p dự đoán TB": 0.001276893657632172,
       "tỉ lệ gian lận thực tế": 0.0013040566735981391
     },
     {
       "model": "XGBoost",
       "giai đoạn": "Sau hiệu chuẩn",
-      "Brier": 0.0003946317301597446,
-      "Log loss": 0.002631332026794553,
-      "p dự đoán TB": 0.0012170186964794993,
+      "Brier": 0.0003986522788181901,
+      "Log loss": 0.002638523932546377,
+      "p dự đoán TB": 0.0012409648625180125,
       "tỉ lệ gian lận thực tế": 0.0013040566735981391
     }
   ],
@@ -247,37 +247,37 @@
       "model": "XGBoost",
       "kịch bản": "A (review rẻ)",
       "chính sách": "Nhị phân (ngưỡng F1)",
-      "tổng chi phí": 3784.54,
-      "giảm so với duyệt hết (%)": 51.026117833706664,
-      "giá trị gian lận chặn được (%)": 52.967194510117544,
+      "tổng chi phí": 3815.3,
+      "giảm so với duyệt hết (%)": 50.62806770993067,
+      "giá trị gian lận chặn được (%)": 52.95735972162373,
       "số review": 0,
       "số block": 60,
-      "cảnh báo nhầm": 5,
-      "precision cảnh báo": 0.9166666666666666
+      "cảnh báo nhầm": 6,
+      "precision cảnh báo": 0.9
     },
     {
       "model": "XGBoost",
       "kịch bản": "A (review rẻ)",
       "chính sách": "3 mức (tối ưu chi phí)",
-      "tổng chi phí": 2614.21,
-      "giảm so với duyệt hết (%)": 66.17078627839956,
+      "tổng chi phí": 2659.21,
+      "giảm so với duyệt hết (%)": 65.5884632754763,
       "giá trị gian lận chặn được (%)": 68.82359106949443,
-      "số review": 41,
+      "số review": 50,
       "số block": 42,
-      "cảnh báo nhầm": 36,
-      "precision cảnh báo": 0.5662650602409639
+      "cảnh báo nhầm": 45,
+      "precision cảnh báo": 0.5108695652173914
     },
     {
       "model": "XGBoost",
       "kịch bản": "A (review rẻ)",
       "chính sách": "3 mức (tối ưu chi phí), tối đa 100 review",
-      "tổng chi phí": 2614.21,
-      "giảm so với duyệt hết (%)": 66.17078627839956,
+      "tổng chi phí": 2659.21,
+      "giảm so với duyệt hết (%)": 65.5884632754763,
       "giá trị gian lận chặn được (%)": 68.82359106949443,
-      "số review": 41,
+      "số review": 50,
       "số block": 42,
-      "cảnh báo nhầm": 36,
-      "precision cảnh báo": 0.5662650602409639
+      "cảnh báo nhầm": 45,
+      "precision cảnh báo": 0.5108695652173914
     },
     {
       "model": "XGBoost",
@@ -295,37 +295,37 @@
       "model": "XGBoost",
       "kịch bản": "B (cân bằng)",
       "chính sách": "Nhị phân (ngưỡng F1)",
-      "tổng chi phí": 3884.54,
-      "giảm so với duyệt hết (%)": 49.73206671609941,
-      "giá trị gian lận chặn được (%)": 52.967194510117544,
+      "tổng chi phí": 3935.3,
+      "giảm so với duyệt hết (%)": 49.07520636880197,
+      "giá trị gian lận chặn được (%)": 52.95735972162373,
       "số review": 0,
       "số block": 60,
-      "cảnh báo nhầm": 5,
-      "precision cảnh báo": 0.9166666666666666
+      "cảnh báo nhầm": 6,
+      "precision cảnh báo": 0.9
     },
     {
       "model": "XGBoost",
       "kịch bản": "B (cân bằng)",
       "chính sách": "3 mức (tối ưu chi phí)",
-      "tổng chi phí": 2859.26,
-      "giảm so với duyệt hết (%)": 62.999714014703,
+      "tổng chi phí": 2899.26,
+      "giảm so với duyệt hết (%)": 62.4820935676601,
       "giá trị gian lận chặn được (%)": 65.58781624991751,
-      "số review": 20,
+      "số review": 24,
       "số block": 38,
-      "cảnh báo nhầm": 17,
-      "precision cảnh báo": 0.7068965517241379
+      "cảnh báo nhầm": 21,
+      "precision cảnh báo": 0.6612903225806451
     },
     {
       "model": "XGBoost",
       "kịch bản": "B (cân bằng)",
       "chính sách": "3 mức (tối ưu chi phí), tối đa 100 review",
-      "tổng chi phí": 2859.26,
-      "giảm so với duyệt hết (%)": 62.999714014703,
+      "tổng chi phí": 2899.26,
+      "giảm so với duyệt hết (%)": 62.4820935676601,
       "giá trị gian lận chặn được (%)": 65.58781624991751,
-      "số review": 20,
+      "số review": 24,
       "số block": 38,
-      "cảnh báo nhầm": 17,
-      "precision cảnh báo": 0.7068965517241379
+      "cảnh báo nhầm": 21,
+      "precision cảnh báo": 0.6612903225806451
     },
     {
       "model": "XGBoost",
@@ -343,13 +343,13 @@
       "model": "XGBoost",
       "kịch bản": "C (review đắt)",
       "chính sách": "Nhị phân (ngưỡng F1)",
-      "tổng chi phí": 3884.54,
-      "giảm so với duyệt hết (%)": 49.73206671609941,
-      "giá trị gian lận chặn được (%)": 52.967194510117544,
+      "tổng chi phí": 3935.3,
+      "giảm so với duyệt hết (%)": 49.07520636880197,
+      "giá trị gian lận chặn được (%)": 52.95735972162373,
       "số review": 0,
       "số block": 60,
-      "cảnh báo nhầm": 5,
-      "precision cảnh báo": 0.9166666666666666
+      "cảnh báo nhầm": 6,
+      "precision cảnh báo": 0.9
     },
     {
       "model": "XGBoost",
@@ -447,7 +447,7 @@
       "K": 50,
       "precision@K": 0.96,
       "gian lận bắt được": 48,
-      "giá trị gian lận bắt được (%)": 49.03703186083256
+      "giá trị gian lận bắt được (%)": 49.037031860832556
     },
     {
       "model": "XGBoost",
@@ -477,9 +477,9 @@
       "model": "XGBoost",
       "cách xếp": "Xếp theo thiệt hại kỳ vọng",
       "K": 50,
-      "precision@K": 0.46,
-      "gian lận bắt được": 23,
-      "giá trị gian lận bắt được (%)": 65.33288817974886
+      "precision@K": 0.44,
+      "gian lận bắt được": 22,
+      "giá trị gian lận bắt được (%)": 65.24566913442214
     },
     {
       "model": "XGBoost",
@@ -511,85 +511,295 @@
       "model": "Random Forest",
       "seed": 42,
       "split": "time",
-      "train_time_s": 35.147536800000125,
+      "train_time_s": 32.28206060000002,
       "best_iteration": null
     },
     {
       "model": "XGBoost",
       "seed": 42,
       "split": "time",
-      "train_time_s": 11.173327799999925,
-      "best_iteration": 587
+      "train_time_s": 3.583007799999905,
+      "best_iteration": null
     },
     {
       "model": "Random Forest",
       "seed": 42,
       "split": "stratified",
-      "train_time_s": 34.85404339999991,
+      "train_time_s": 33.43005049999988,
       "best_iteration": null
     },
     {
       "model": "XGBoost",
       "seed": 42,
       "split": "stratified",
-      "train_time_s": 8.817162399999916,
-      "best_iteration": 374
+      "train_time_s": 4.266512700000021,
+      "best_iteration": null
     },
     {
       "model": "Random Forest",
       "seed": 43,
       "split": "stratified",
-      "train_time_s": 35.949416100000235,
+      "train_time_s": 33.331262100000004,
       "best_iteration": null
     },
     {
       "model": "XGBoost",
       "seed": 43,
       "split": "stratified",
-      "train_time_s": 6.4833010000002105,
-      "best_iteration": 290
+      "train_time_s": 3.495794599999954,
+      "best_iteration": null
     },
     {
       "model": "Random Forest",
       "seed": 44,
       "split": "stratified",
-      "train_time_s": 36.85496340000009,
+      "train_time_s": 33.17362170000001,
       "best_iteration": null
     },
     {
       "model": "XGBoost",
       "seed": 44,
       "split": "stratified",
-      "train_time_s": 1.3259110999997574,
-      "best_iteration": 8
+      "train_time_s": 3.5586942999998428,
+      "best_iteration": null
     },
     {
       "model": "Random Forest",
       "seed": 45,
       "split": "stratified",
-      "train_time_s": 35.39574810000022,
+      "train_time_s": 32.92050600000016,
       "best_iteration": null
     },
     {
       "model": "XGBoost",
       "seed": 45,
       "split": "stratified",
-      "train_time_s": 1.5988722000001871,
-      "best_iteration": 15
+      "train_time_s": 3.6301871000000574,
+      "best_iteration": null
     },
     {
       "model": "Random Forest",
       "seed": 46,
       "split": "stratified",
-      "train_time_s": 31.522621000000072,
+      "train_time_s": 31.9274218999999,
       "best_iteration": null
     },
     {
       "model": "XGBoost",
       "seed": 46,
       "split": "stratified",
-      "train_time_s": 6.800983099999939,
-      "best_iteration": 339
+      "train_time_s": 3.4983905999999934,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 47,
+      "split": "stratified",
+      "train_time_s": 31.496150700000044,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 47,
+      "split": "stratified",
+      "train_time_s": 3.7313349000000926,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 48,
+      "split": "stratified",
+      "train_time_s": 31.02756999999997,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 48,
+      "split": "stratified",
+      "train_time_s": 3.6098555000000943,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 49,
+      "split": "stratified",
+      "train_time_s": 31.638836399999946,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 49,
+      "split": "stratified",
+      "train_time_s": 3.788806300000033,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 50,
+      "split": "stratified",
+      "train_time_s": 29.723853099999815,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 50,
+      "split": "stratified",
+      "train_time_s": 3.712762600000133,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 51,
+      "split": "stratified",
+      "train_time_s": 31.538554299999987,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 51,
+      "split": "stratified",
+      "train_time_s": 3.8237082999999075,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 52,
+      "split": "stratified",
+      "train_time_s": 31.32219380000015,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 52,
+      "split": "stratified",
+      "train_time_s": 3.4387950000000274,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 53,
+      "split": "stratified",
+      "train_time_s": 31.925205000000005,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 53,
+      "split": "stratified",
+      "train_time_s": 4.773519800000031,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 54,
+      "split": "stratified",
+      "train_time_s": 34.48526340000012,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 54,
+      "split": "stratified",
+      "train_time_s": 3.5926368999998886,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 55,
+      "split": "stratified",
+      "train_time_s": 32.74274570000034,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 55,
+      "split": "stratified",
+      "train_time_s": 3.489307700000154,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 56,
+      "split": "stratified",
+      "train_time_s": 31.412850799999887,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 56,
+      "split": "stratified",
+      "train_time_s": 3.7545390999998745,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 57,
+      "split": "stratified",
+      "train_time_s": 32.46562630000017,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 57,
+      "split": "stratified",
+      "train_time_s": 3.9945259000000988,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 58,
+      "split": "stratified",
+      "train_time_s": 32.93445930000007,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 58,
+      "split": "stratified",
+      "train_time_s": 3.7188537000001816,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 59,
+      "split": "stratified",
+      "train_time_s": 31.550899399999707,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 59,
+      "split": "stratified",
+      "train_time_s": 3.8280773999999838,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 60,
+      "split": "stratified",
+      "train_time_s": 32.12951310000017,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 60,
+      "split": "stratified",
+      "train_time_s": 3.5795099999995728,
+      "best_iteration": null
+    },
+    {
+      "model": "Random Forest",
+      "seed": 61,
+      "split": "stratified",
+      "train_time_s": 31.43188259999988,
+      "best_iteration": null
+    },
+    {
+      "model": "XGBoost",
+      "seed": 61,
+      "split": "stratified",
+      "train_time_s": 3.856886999999915,
+      "best_iteration": null
     }
   ],
   "multi_seed": {
@@ -606,30 +816,126 @@
         "kịch bản": "A (review rẻ)",
         "chính sách": "Nhị phân (ngưỡng F1)",
         "model": "Random Forest",
-        "mean": 62.9,
-        "std": 14.2,
-        "mean ± std": "62.9 ± 14.2"
+        "mean": 67.0,
+        "std": 11.4,
+        "mean ± std": "67.0 ± 11.4"
       },
       {
         "kịch bản": "A (review rẻ)",
         "chính sách": "3 mức (tối ưu chi phí)",
         "model": "Random Forest",
-        "mean": 71.1,
+        "mean": 69.4,
+        "std": 8.6,
+        "mean ± std": "69.4 ± 8.6"
+      },
+      {
+        "kịch bản": "A (review rẻ)",
+        "chính sách": "3 mức (tối ưu chi phí), tối đa 100 review",
+        "model": "Random Forest",
+        "mean": 74.0,
+        "std": 8.9,
+        "mean ± std": "74.0 ± 8.9"
+      },
+      {
+        "kịch bản": "B (cân bằng)",
+        "chính sách": "Duyệt hết (không có hệ thống)",
+        "model": "Random Forest",
+        "mean": 0.0,
+        "std": 0.0,
+        "mean ± std": "0.0 ± 0.0"
+      },
+      {
+        "kịch bản": "B (cân bằng)",
+        "chính sách": "Nhị phân (ngưỡng F1)",
+        "model": "Random Forest",
+        "mean": 65.5,
         "std": 11.1,
-        "mean ± std": "71.1 ± 11.1"
+        "mean ± std": "65.5 ± 11.1"
+      },
+      {
+        "kịch bản": "B (cân bằng)",
+        "chính sách": "3 mức (tối ưu chi phí)",
+        "model": "Random Forest",
+        "mean": 66.7,
+        "std": 9.1,
+        "mean ± std": "66.7 ± 9.1"
+      },
+      {
+        "kịch bản": "B (cân bằng)",
+        "chính sách": "3 mức (tối ưu chi phí), tối đa 100 review",
+        "model": "Random Forest",
+        "mean": 69.1,
+        "std": 9.1,
+        "mean ± std": "69.1 ± 9.1"
+      },
+      {
+        "kịch bản": "C (review đắt)",
+        "chính sách": "Duyệt hết (không có hệ thống)",
+        "model": "Random Forest",
+        "mean": 0.0,
+        "std": 0.0,
+        "mean ± std": "0.0 ± 0.0"
+      },
+      {
+        "kịch bản": "C (review đắt)",
+        "chính sách": "Nhị phân (ngưỡng F1)",
+        "model": "Random Forest",
+        "mean": 65.5,
+        "std": 11.1,
+        "mean ± std": "65.5 ± 11.1"
+      },
+      {
+        "kịch bản": "C (review đắt)",
+        "chính sách": "3 mức (tối ưu chi phí)",
+        "model": "Random Forest",
+        "mean": 66.7,
+        "std": 8.9,
+        "mean ± std": "66.7 ± 8.9"
+      },
+      {
+        "kịch bản": "C (review đắt)",
+        "chính sách": "3 mức (tối ưu chi phí), tối đa 100 review",
+        "model": "Random Forest",
+        "mean": 66.7,
+        "std": 8.9,
+        "mean ± std": "66.7 ± 8.9"
+      },
+      {
+        "kịch bản": "A (review rẻ)",
+        "chính sách": "Duyệt hết (không có hệ thống)",
+        "model": "XGBoost",
+        "mean": 0.0,
+        "std": 0.0,
+        "mean ± std": "0.0 ± 0.0"
+      },
+      {
+        "kịch bản": "A (review rẻ)",
+        "chính sách": "Nhị phân (ngưỡng F1)",
+        "model": "XGBoost",
+        "mean": 71.2,
+        "std": 11.1,
+        "mean ± std": "71.2 ± 11.1"
+      },
+      {
+        "kịch bản": "A (review rẻ)",
+        "chính sách": "3 mức (tối ưu chi phí)",
+        "model": "XGBoost",
+        "mean": 74.9,
+        "std": 7.8,
+        "mean ± std": "74.9 ± 7.8"
       },
       {
         "kịch bản": "A (review rẻ)",
         "chính sách": "3 mức (tối ưu chi phí), tối đa 100 review",
-        "model": "Random Forest",
-        "mean": 75.1,
-        "std": 10.8,
-        "mean ± std": "75.1 ± 10.8"
+        "model": "XGBoost",
+        "mean": 75.0,
+        "std": 7.9,
+        "mean ± std": "75.0 ± 7.9"
       },
       {
         "kịch bản": "B (cân bằng)",
         "chính sách": "Duyệt hết (không có hệ thống)",
-        "model": "Random Forest",
+        "model": "XGBoost",
         "mean": 0.0,
         "std": 0.0,
         "mean ± std": "0.0 ± 0.0"
@@ -637,174 +943,78 @@
       {
         "kịch bản": "B (cân bằng)",
         "chính sách": "Nhị phân (ngưỡng F1)",
-        "model": "Random Forest",
-        "mean": 61.3,
-        "std": 13.9,
-        "mean ± std": "61.3 ± 13.9"
-      },
-      {
-        "kịch bản": "B (cân bằng)",
-        "chính sách": "3 mức (tối ưu chi phí)",
-        "model": "Random Forest",
-        "mean": 69.8,
-        "std": 12.3,
-        "mean ± std": "69.8 ± 12.3"
-      },
-      {
-        "kịch bản": "B (cân bằng)",
-        "chính sách": "3 mức (tối ưu chi phí), tối đa 100 review",
-        "model": "Random Forest",
-        "mean": 69.9,
-        "std": 11.5,
-        "mean ± std": "69.9 ± 11.5"
-      },
-      {
-        "kịch bản": "C (review đắt)",
-        "chính sách": "Duyệt hết (không có hệ thống)",
-        "model": "Random Forest",
-        "mean": 0.0,
-        "std": 0.0,
-        "mean ± std": "0.0 ± 0.0"
-      },
-      {
-        "kịch bản": "C (review đắt)",
-        "chính sách": "Nhị phân (ngưỡng F1)",
-        "model": "Random Forest",
-        "mean": 61.3,
-        "std": 13.9,
-        "mean ± std": "61.3 ± 13.9"
-      },
-      {
-        "kịch bản": "C (review đắt)",
-        "chính sách": "3 mức (tối ưu chi phí)",
-        "model": "Random Forest",
-        "mean": 69.5,
+        "model": "XGBoost",
+        "mean": 70.1,
         "std": 11.2,
-        "mean ± std": "69.5 ± 11.2"
+        "mean ± std": "70.1 ± 11.2"
+      },
+      {
+        "kịch bản": "B (cân bằng)",
+        "chính sách": "3 mức (tối ưu chi phí)",
+        "model": "XGBoost",
+        "mean": 73.8,
+        "std": 7.9,
+        "mean ± std": "73.8 ± 7.9"
+      },
+      {
+        "kịch bản": "B (cân bằng)",
+        "chính sách": "3 mức (tối ưu chi phí), tối đa 100 review",
+        "model": "XGBoost",
+        "mean": 73.8,
+        "std": 7.9,
+        "mean ± std": "73.8 ± 7.9"
       },
       {
         "kịch bản": "C (review đắt)",
-        "chính sách": "3 mức (tối ưu chi phí), tối đa 100 review",
-        "model": "Random Forest",
-        "mean": 69.5,
+        "chính sách": "Duyệt hết (không có hệ thống)",
+        "model": "XGBoost",
+        "mean": 0.0,
+        "std": 0.0,
+        "mean ± std": "0.0 ± 0.0"
+      },
+      {
+        "kịch bản": "C (review đắt)",
+        "chính sách": "Nhị phân (ngưỡng F1)",
+        "model": "XGBoost",
+        "mean": 70.1,
         "std": 11.2,
-        "mean ± std": "69.5 ± 11.2"
-      },
-      {
-        "kịch bản": "A (review rẻ)",
-        "chính sách": "Duyệt hết (không có hệ thống)",
-        "model": "XGBoost",
-        "mean": 0.0,
-        "std": 0.0,
-        "mean ± std": "0.0 ± 0.0"
-      },
-      {
-        "kịch bản": "A (review rẻ)",
-        "chính sách": "Nhị phân (ngưỡng F1)",
-        "model": "XGBoost",
-        "mean": 68.1,
-        "std": 7.7,
-        "mean ± std": "68.1 ± 7.7"
-      },
-      {
-        "kịch bản": "A (review rẻ)",
-        "chính sách": "3 mức (tối ưu chi phí)",
-        "model": "XGBoost",
-        "mean": 74.7,
-        "std": 9.2,
-        "mean ± std": "74.7 ± 9.2"
-      },
-      {
-        "kịch bản": "A (review rẻ)",
-        "chính sách": "3 mức (tối ưu chi phí), tối đa 100 review",
-        "model": "XGBoost",
-        "mean": 74.8,
-        "std": 9.2,
-        "mean ± std": "74.8 ± 9.2"
-      },
-      {
-        "kịch bản": "B (cân bằng)",
-        "chính sách": "Duyệt hết (không có hệ thống)",
-        "model": "XGBoost",
-        "mean": 0.0,
-        "std": 0.0,
-        "mean ± std": "0.0 ± 0.0"
-      },
-      {
-        "kịch bản": "B (cân bằng)",
-        "chính sách": "Nhị phân (ngưỡng F1)",
-        "model": "XGBoost",
-        "mean": 66.0,
-        "std": 8.8,
-        "mean ± std": "66.0 ± 8.8"
-      },
-      {
-        "kịch bản": "B (cân bằng)",
-        "chính sách": "3 mức (tối ưu chi phí)",
-        "model": "XGBoost",
-        "mean": 73.5,
-        "std": 8.3,
-        "mean ± std": "73.5 ± 8.3"
-      },
-      {
-        "kịch bản": "B (cân bằng)",
-        "chính sách": "3 mức (tối ưu chi phí), tối đa 100 review",
-        "model": "XGBoost",
-        "mean": 73.5,
-        "std": 8.3,
-        "mean ± std": "73.5 ± 8.3"
-      },
-      {
-        "kịch bản": "C (review đắt)",
-        "chính sách": "Duyệt hết (không có hệ thống)",
-        "model": "XGBoost",
-        "mean": 0.0,
-        "std": 0.0,
-        "mean ± std": "0.0 ± 0.0"
-      },
-      {
-        "kịch bản": "C (review đắt)",
-        "chính sách": "Nhị phân (ngưỡng F1)",
-        "model": "XGBoost",
-        "mean": 66.0,
-        "std": 8.8,
-        "mean ± std": "66.0 ± 8.8"
+        "mean ± std": "70.1 ± 11.2"
       },
       {
         "kịch bản": "C (review đắt)",
         "chính sách": "3 mức (tối ưu chi phí)",
         "model": "XGBoost",
-        "mean": 69.3,
-        "std": 9.6,
-        "mean ± std": "69.3 ± 9.6"
+        "mean": 73.1,
+        "std": 9.3,
+        "mean ± std": "73.1 ± 9.3"
       },
       {
         "kịch bản": "C (review đắt)",
         "chính sách": "3 mức (tối ưu chi phí), tối đa 100 review",
         "model": "XGBoost",
-        "mean": 69.3,
-        "std": 9.6,
-        "mean ± std": "69.3 ± 9.6"
+        "mean": 73.1,
+        "std": 9.3,
+        "mean ± std": "73.1 ± 9.3"
       }
     ],
     "paired": [
       {
         "kịch bản": "A (review rẻ)",
-        "mean": 3.621500057321536,
-        "std": 3.7341014431052084,
-        "so_seed_XGB_hon": 4
+        "mean": 5.480023593056702,
+        "std": 4.625308711730436,
+        "so_seed_XGB_hon": 17
       },
       {
         "kịch bản": "B (cân bằng)",
-        "mean": 3.6799898623641183,
-        "std": 5.972554194993436,
-        "so_seed_XGB_hon": 3
+        "mean": 7.056844199897971,
+        "std": 5.473197784725784,
+        "so_seed_XGB_hon": 18
       },
       {
         "kịch bản": "C (review đắt)",
-        "mean": -0.27193952084031137,
-        "std": 8.465781083090134,
-        "so_seed_XGB_hon": 3
+        "mean": 6.328087888357819,
+        "std": 3.364693710321758,
+        "so_seed_XGB_hon": 20
       }
     ]
   }
