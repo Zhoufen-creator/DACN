@@ -1,0 +1,99 @@
+{
+  "xgboost": {
+    "params": {
+      "max_depth": 6,
+      "learning_rate": 0.05,
+      "n_estimators": 400,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "min_child_weight": 1,
+      "reg_lambda": 1,
+      "spw": "full"
+    },
+    "default_params": {
+      "max_depth": 6,
+      "learning_rate": 0.05,
+      "n_estimators": 400,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "min_child_weight": 1,
+      "reg_lambda": 1,
+      "spw": "full"
+    },
+    "cv_pr_auc_best": 0.8742942463245874,
+    "cv_pr_auc_default": 0.8742942463245874,
+    "n_configs": 31
+  },
+  "time_split_test": {
+    "XGBoost (mặc định)": {
+      "threshold": 0.9593074917793274,
+      "precision": 0.9,
+      "recall": 0.7297297297297297,
+      "f1": 0.8059701492537313,
+      "roc_auc": 0.9727466826651608,
+      "pr_auc": 0.7904611769759702,
+      "tp": 54.0,
+      "fp": 6.0,
+      "fn": 20.0,
+      "tn": 56666.0,
+      "train_time_s": 4.252780300001177,
+      "infer_ms_per_1k": 1.9373682726651973,
+      "latency_ms_single": 0.6833420000111801
+    },
+    "XGBoost (đã tinh chỉnh)": {
+      "threshold": 0.9593074917793274,
+      "precision": 0.9,
+      "recall": 0.7297297297297297,
+      "f1": 0.8059701492537313,
+      "roc_auc": 0.9727466826651608,
+      "pr_auc": 0.7904611769759702,
+      "tp": 54.0,
+      "fp": 6.0,
+      "fn": 20.0,
+      "tn": 56666.0,
+      "train_time_s": 3.7008963999978732,
+      "infer_ms_per_1k": 1.7549677510312363,
+      "latency_ms_single": 0.6324959999983548
+    }
+  },
+  "bootstrap_tuned_minus_default": {
+    "XGBoost": {
+      "f1_mean": 0.0,
+      "f1_ci95": [
+        0.0,
+        0.0
+      ],
+      "pr_auc_mean": 0.0,
+      "pr_auc_ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "nested_xgboost": {
+    "f1": {
+      "mean": 0.004262083583414756,
+      "ci95": [
+        -0.009158717584158652,
+        0.017682884750988163
+      ],
+      "tuned_better_in": 3,
+      "n": 5
+    },
+    "pr_auc": {
+      "mean": 0.0022726814061455602,
+      "ci95": [
+        -0.0165079521534686,
+        0.02105331496575972
+      ],
+      "tuned_better_in": 2,
+      "n": 5
+    }
+  },
+  "search_budget": {
+    "cv_folds": 3,
+    "n_iter_xgb": 30,
+    "nested_seeds": 5,
+    "nested_iter": 12
+  }
+}
