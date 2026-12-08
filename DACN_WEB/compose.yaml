@@ -1,0 +1,63 @@
+name: dacn_web
+
+x-backend: &backend
+  image: dacn-web-backend
+  build:
+    context: .
+    args:
+      INSTALL_ML: ${INSTALL_ML:-0}
+  environment:
+    POSTGRES_HOST: db
+    POSTGRES_PORT: 5432
+    POSTGRES_DB: ${POSTGRES_DB:-dacn_web}
+    POSTGRES_USER: ${POSTGRES_USER:-dacn_web}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    APP_ENV: ${APP_ENV:-production}
+    DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-}
+    DEMO_ANALYST_PASSWORD: ${DEMO_ANALYST_PASSWORD:-}
+    JWT_MINUTES: ${JWT_MINUTES:-30}
+    BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-}
+    BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+    DACN_ROOT: /research
+    DACN_DATASET_SHA256: ${DACN_DATASET_SHA256:-}
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dacn_web}
+      POSTGRES_USER: ${POSTGRES_USER:-dacn_web}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" -Atqc 'SELECT 1'"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *backend
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    <<: *backend
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres-data:

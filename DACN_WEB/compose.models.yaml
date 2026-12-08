@@ -1,0 +1,17 @@
+services:
+  backend:
+    environment:
+      ML_MANIFEST_PATH: /config/ml-manifest.json
+    volumes:
+      - type: bind
+        source: ${DACN_HOST_PATH:-../DACN}
+        target: /research
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${ML_MANIFEST_HOST_PATH:-./ml-manifest.json}
+        target: /config/ml-manifest.json
+        read_only: true
+        bind:
+          create_host_path: false

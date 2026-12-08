@@ -1,0 +1,37 @@
+# Local configuration
+.env
+.env.*
+!.env.example
+ml-manifest.json
+
+# Dependencies and generated outputs
+.venv/
+.venv311/
+.verification/
+.npm-cache/
+.pg16.zip
+venv/
+node_modules/
+dist/
+build/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage/
+playwright-report/
+test-results/
+
+# Local data
+/artifacts/
+*.log
+*.tmp
+*.dump
+*.sql.gz
+*.sqlite*
+*.joblib
+*.pkl
+*.pickle

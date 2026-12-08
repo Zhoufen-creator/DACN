@@ -1,0 +1,1 @@
+export type Policy = { id: number; name: string; version: number; decision_method: string; review_cost: number | null; false_block_cost: number | null; detect_rate: number | null; max_review_limit: number | null; is_active: boolean }

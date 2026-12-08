@@ -1,0 +1,1 @@
+export type Model = { id: number; name: string; version: string; feature_schema_json: string[]; supports_shap: boolean; is_active: boolean; availability?: string; artifact_path?: string; calibrator_path?: string; sha256?: string; calibrator_sha256?: string; libraries?: Record<string, string>; eval_metrics_json?: Record<string, unknown> }
