@@ -1,0 +1,213 @@
+{
+  "lr_features": [
+    "xgb_logit",
+    "ae_mse",
+    "ae_max",
+    "ae_lat"
+  ],
+  "C": 0.3,
+  "platt": {
+    "coef": 0.6566221437313023,
+    "intercept": -1.7232465219189503
+  },
+  "feature_sets": {
+    "Chỉ XGBoost (tương đương Platt)": [
+      "xgb_logit"
+    ],
+    "XGBoost + ae_mse (điểm của v1)": [
+      "xgb_logit",
+      "ae_mse"
+    ],
+    "XGBoost + 3 đặc trưng AE (bản chính)": [
+      "xgb_logit",
+      "ae_mse",
+      "ae_max",
+      "ae_lat"
+    ],
+    "XGBoost + Mahalanobis (đối chứng không cần AE)": [
+      "xgb_logit",
+      "maha"
+    ]
+  },
+  "c_grid": [
+    0.01,
+    0.03,
+    0.1,
+    0.3,
+    1,
+    3,
+    10,
+    100
+  ],
+  "cv": [
+    {
+      "bộ đặc trưng": "Chỉ XGBoost (tương đương Platt)",
+      "số đặc trưng": 1,
+      "C chọn": 100.0,
+      "log-loss CV (x1000)": 2.0441768289700204,
+      "SD giữa các lần": 0.008680187158193417,
+      "PR-AUC CV": 0.7862808744564358,
+      "giảm chi phí CV A (%)": 66.54432815608966,
+      "giảm chi phí CV B (%)": 60.48727736721202,
+      "giảm chi phí CV C (%)": 61.14134826359166
+    },
+    {
+      "bộ đặc trưng": "XGBoost + ae_mse (điểm của v1)",
+      "số đặc trưng": 2,
+      "C chọn": 0.3,
+      "log-loss CV (x1000)": 2.0328643798425206,
+      "SD giữa các lần": 0.012994538781549356,
+      "PR-AUC CV": 0.7869366727875627,
+      "giảm chi phí CV A (%)": 63.584085037937484,
+      "giảm chi phí CV B (%)": 59.835931766233976,
+      "giảm chi phí CV C (%)": 59.68604051914698
+    },
+    {
+      "bộ đặc trưng": "XGBoost + 3 đặc trưng AE (bản chính)",
+      "số đặc trưng": 4,
+      "C chọn": 0.3,
+      "log-loss CV (x1000)": 2.0452140001802643,
+      "SD giữa các lần": 0.0091468684818373,
+      "PR-AUC CV": 0.7863311759172559,
+      "giảm chi phí CV A (%)": 65.323395816181,
+      "giảm chi phí CV B (%)": 59.67513933754065,
+      "giảm chi phí CV C (%)": 59.552501044469466
+    },
+    {
+      "bộ đặc trưng": "XGBoost + Mahalanobis (đối chứng không cần AE)",
+      "số đặc trưng": 2,
+      "C chọn": 0.1,
+      "log-loss CV (x1000)": 2.0402133481226983,
+      "SD giữa các lần": 0.011846937538472133,
+      "PR-AUC CV": 0.7858335030998328,
+      "giảm chi phí CV A (%)": 63.1752907277002,
+      "giảm chi phí CV B (%)": 59.481643364028336,
+      "giảm chi phí CV C (%)": 59.413510978988796
+    }
+  ],
+  "coef": [
+    {
+      "feature": "xgb_logit",
+      "hệ số (chuẩn hóa)": 0.9788480157095638,
+      "CI95 dưới": 0.8912410990464186,
+      "CI95 trên": 1.1100089259020192,
+      "% bootstrap > 0": 100.0,
+      "OR mỗi 1 SD": 2.661388597474518
+    },
+    {
+      "feature": "ae_mse",
+      "hệ số (chuẩn hóa)": 0.11457039955562415,
+      "CI95 dưới": -0.03974102170251705,
+      "CI95 trên": 0.27967195669724293,
+      "% bootstrap > 0": 89.5,
+      "OR mỗi 1 SD": 1.1213915837543418
+    },
+    {
+      "feature": "ae_max",
+      "hệ số (chuẩn hóa)": 0.07482856096521645,
+      "CI95 dưới": -0.14933557796270014,
+      "CI95 trên": 0.23893030052496134,
+      "% bootstrap > 0": 75.5,
+      "OR mỗi 1 SD": 1.0776993753055215
+    },
+    {
+      "feature": "ae_lat",
+      "hệ số (chuẩn hóa)": 0.03828891344721514,
+      "CI95 dưới": -0.2359244554807149,
+      "CI95 trên": 0.3235120610848234,
+      "% bootstrap > 0": 55.00000000000001,
+      "OR mỗi 1 SD": 1.039031379655851
+    }
+  ],
+  "feature_ranking_val": [
+    {
+      "đặc trưng": "xgb_logit",
+      "ROC-AUC": 0.978739,
+      "PR-AUC": 0.787607
+    },
+    {
+      "đặc trưng": "ae_mse",
+      "ROC-AUC": 0.961124,
+      "PR-AUC": 0.053919
+    },
+    {
+      "đặc trưng": "ae_max",
+      "ROC-AUC": 0.954409,
+      "PR-AUC": 0.044691
+    },
+    {
+      "đặc trưng": "ae_lat",
+      "ROC-AUC": 0.716714,
+      "PR-AUC": 0.002325
+    },
+    {
+      "đặc trưng": "maha",
+      "ROC-AUC": 0.954877,
+      "PR-AUC": 0.073572
+    }
+  ],
+  "spearman_legit_val": {
+    "xgb_logit": {
+      "xgb_logit": 1.0,
+      "ae_mse": 0.312474,
+      "ae_max": 0.285575,
+      "ae_lat": 0.058186,
+      "maha": 0.191508,
+      "log_amount": 0.098721
+    },
+    "ae_mse": {
+      "xgb_logit": 0.312474,
+      "ae_mse": 1.0,
+      "ae_max": 0.853031,
+      "ae_lat": 0.203216,
+      "maha": 0.81252,
+      "log_amount": 0.098414
+    },
+    "ae_max": {
+      "xgb_logit": 0.285575,
+      "ae_mse": 0.853031,
+      "ae_max": 1.0,
+      "ae_lat": 0.19088,
+      "maha": 0.734395,
+      "log_amount": 0.096827
+    },
+    "ae_lat": {
+      "xgb_logit": 0.058186,
+      "ae_mse": 0.203216,
+      "ae_max": 0.19088,
+      "ae_lat": 1.0,
+      "maha": 0.53791,
+      "log_amount": 0.314166
+    },
+    "maha": {
+      "xgb_logit": 0.191508,
+      "ae_mse": 0.81252,
+      "ae_max": 0.734395,
+      "ae_lat": 0.53791,
+      "maha": 1.0,
+      "log_amount": 0.210441
+    },
+    "log_amount": {
+      "xgb_logit": 0.098721,
+      "ae_mse": 0.098414,
+      "ae_max": 0.096827,
+      "ae_lat": 0.314166,
+      "maha": 0.210441,
+      "log_amount": 1.0
+    }
+  },
+  "data": {
+    "train": {
+      "rows": 170235,
+      "fraud": 342
+    },
+    "val": {
+      "rows": 56745,
+      "fraud": 57
+    },
+    "test": {
+      "rows": 56746,
+      "fraud": 74
+    }
+  }
+}
