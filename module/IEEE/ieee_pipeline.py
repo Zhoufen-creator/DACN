@@ -195,7 +195,7 @@ class IEEEFraudScorer:
     def __init__(self, package_path):
         self.pkg = joblib.load(Path(package_path))
         if self.pkg.get("version") != "ieee-1":
-            raise ValueError("Gói này không phải gói IEEE-CIS. Chạy src/IEEE/eval/5_eval.ipynb để tạo models/IEEE/ieee_package.joblib")
+            raise ValueError("Gói này không phải gói IEEE-CIS. Chạy src/IEEE/eval/eval.ipynb để tạo models/IEEE/ieee_package.joblib")
 
     @property
     def scenarios(self):
