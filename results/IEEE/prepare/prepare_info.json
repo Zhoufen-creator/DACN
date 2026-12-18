@@ -22,8 +22,8 @@
       "đến ngày": 183.0
     }
   },
-  "n_features_base": 433,
-  "n_features_full": 439,
+  "n_features_base": 450,
+  "n_features_full": 456,
   "n_ae_cols": 194,
   "n_cat_cols": 31,
   "history_fraud_rate_train": {

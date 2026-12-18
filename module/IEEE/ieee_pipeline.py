@@ -27,6 +27,10 @@ HISTORY_FEATURES = ["uid_cnt_prev", "uid_cnt_24h", "uid_dt_prev", "uid_amt_mean_
 TIME_FEATURES = ["hour", "dow"]
 ID_LIKE = ["card1", "card2", "card3", "card5", "addr1", "addr2"]   # mã định danh dạng số: XGBoost dùng, Autoencoder không dùng
 DAY = 86400
+D_NORM_COLS = [f"D{i}" for i in range(1, 16) if i != 9]   # bỏ D9 (giờ trong ngày): chuẩn hóa sẽ thành ngày tuyệt đối
+# Đặc trưng bổ sung (chỉ XGBoost dùng): cột D tính lại theo ngày giao dịch, email người mua và người nhận có trùng không,
+# phần lẻ của số tiền, số ô trống trong dòng
+EXTRA_FEATURES = [f"{c}_norm" for c in D_NORM_COLS] + ["email_match", "amt_cents", "n_missing"]
 
 
 # ---------------------------------------------------------------------------
@@ -127,15 +131,34 @@ def history_features(df):
     return out.astype("float32")
 
 
+def extra_features(raw, base):
+    """Đặc trưng bổ sung, chỉ dùng chính dòng đó (không cần lịch sử, không dùng nhãn).
+    base: cột số và cột phân loại đã mã hóa của cùng các dòng (để đếm ô trống)."""
+    day = np.floor(raw[TIME_COL].to_numpy(np.int64) / DAY)
+    out = {}
+    for c in D_NORM_COLS:
+        col = raw[c].to_numpy(np.float64) if c in raw.columns else np.full(len(raw), np.nan)
+        out[f"{c}_norm"] = col - day
+    p_mail = raw["P_emaildomain"] if "P_emaildomain" in raw.columns else pd.Series(np.nan, index=raw.index)
+    r_mail = raw["R_emaildomain"] if "R_emaildomain" in raw.columns else pd.Series(np.nan, index=raw.index)
+    both = (p_mail.notna() & r_mail.notna()).to_numpy()
+    out["email_match"] = np.where(both, (p_mail.astype(object) == r_mail.astype(object)).to_numpy(), np.nan)
+    out["amt_cents"] = raw[AMOUNT_COL].to_numpy(np.float64) % 1
+    out["n_missing"] = base.isna().sum(axis=1).to_numpy(np.float64)
+    return pd.DataFrame(out).astype("float32")[EXTRA_FEATURES]
+
+
 def build_features(raw, cat_maps, hist=None):
-    """Bảng đặc trưng cho mô hình: cột gốc (trừ ID, nhãn, thời gian), cột phân loại đã mã hóa, giờ/thứ, lịch sử thẻ.
-    raw phải theo thứ tự thời gian nếu hist=None (khi đó lịch sử tính ngay trên raw)."""
+    """Bảng đặc trưng cho mô hình: cột gốc (trừ ID, nhãn, thời gian), cột phân loại đã mã hóa, giờ/thứ, lịch sử thẻ,
+    đặc trưng bổ sung. raw phải theo thứ tự thời gian nếu hist=None (khi đó lịch sử tính ngay trên raw)."""
     drop = {ID_COL, TARGET, TIME_COL, *cat_maps}
     num_cols = [c for c in raw.columns if c not in drop and not c.startswith("_")]
-    parts = [raw[num_cols].astype("float32").reset_index(drop=True),
-             apply_cat_maps(raw, cat_maps).reset_index(drop=True),
+    base = pd.concat([raw[num_cols].astype("float32").reset_index(drop=True),
+                      apply_cat_maps(raw, cat_maps).reset_index(drop=True)], axis=1)
+    parts = [base,
              time_features(raw[TIME_COL]).reset_index(drop=True),
-             (history_features(raw) if hist is None else hist).reset_index(drop=True)]
+             (history_features(raw) if hist is None else hist).reset_index(drop=True),
+             extra_features(raw.reset_index(drop=True), base)]
     return pd.concat(parts, axis=1)
 
 
@@ -143,8 +166,9 @@ def build_features(raw, cat_maps, hist=None):
 # Tiền xử lý cho Autoencoder
 # ---------------------------------------------------------------------------
 def select_ae_columns(feats_legit_train, cat_cols, max_missing=0.5):
-    """Cột số (không phân loại, không mã định danh, không giờ/thứ), trống không quá max_missing, không hằng số."""
-    skip = set(cat_cols) | set(ID_LIKE) | set(TIME_FEATURES)
+    """Cột số (không phân loại, không mã định danh, không giờ/thứ, không đặc trưng bổ sung), trống không quá max_missing,
+    không hằng số."""
+    skip = set(cat_cols) | set(ID_LIKE) | set(TIME_FEATURES) | set(EXTRA_FEATURES)
     cols = []
     for c in feats_legit_train.columns:
         if c in skip:
@@ -234,14 +258,12 @@ class IEEEFraudScorer:
 
     def score(self, records, history=None, scenario=None, review_cost=None, block_cost=None, model="v2"):
         """records: dict hoặc DataFrame các giao dịch mới (cột gốc của IEEE-CIS; thiếu cột nào coi là trống).
-        model: "v2" (hồi quy logistic gộp XGBoost + Autoencoder) hoặc "xgb" (chỉ XGBoost + Platt)."""
+        model: "v2" (hồi quy logistic gộp XGBoost + Autoencoder) hoặc "xgb" (chỉ XGBoost + Platt).
+"""
         if model not in ("v2", "xgb"):
             raise ValueError('model phải là "v2" hoặc "xgb"')
         pkg = self.pkg
         new = self._frame(records)
-        if review_cost is None or block_cost is None:
-            sc = pkg["scenarios"][scenario or pkg["default_scenario"]]
-            review_cost, block_cost = sc["review"], sc["block"]
         feats = build_features(new, pkg["cat_maps"], hist=self._history(new, history))
         X = feats[pkg["xgb_features"]].to_numpy(np.float32)
         amount = new[AMOUNT_COL].to_numpy(np.float64)
@@ -253,6 +275,9 @@ class IEEEFraudScorer:
         p_v2 = pkg["lr"].predict_proba(lr_input(raw, af, pkg["lr_features"]))[:, 1]
 
         p = p_v2 if model == "v2" else p_xgb
+        if review_cost is None or block_cost is None:
+            sc = pkg["scenarios"][scenario or pkg["default_scenario"]]
+            review_cost, block_cost = sc["review"], sc["block"]
         d, benefit = decide_3tier(p, amount, review_cost, block_cost, pkg["analyst_recall"])
         return pd.DataFrame({"p_fraud": p, "decision": ACTIONS[d], "review_priority": benefit, "p_xgb": p_xgb,
                              **af, **{c: feats[c].to_numpy() for c in HISTORY_FEATURES},
