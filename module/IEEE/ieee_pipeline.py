@@ -210,6 +210,58 @@ def ae_transform(qt, X):
 # ---------------------------------------------------------------------------
 # Chấm điểm cho API
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# Chi phí cho quyết định 3 mức (nguồn: Chi_phi_3_muc_can_cu.md)
+# ---------------------------------------------------------------------------
+WAGE_PER_HOUR = 36.92      # BLS, trung vị 5/2024, nhóm Claims adjusters, examiners, and investigators
+REVIEW_MINUTES = {"Thấp": 5.6, "Vừa": 10.0, "Cao": 15.0}   # MRC (qua Ravelin) / Forter 5–10 phút / MRC 2014 (qua Riskified)
+GROSS_MARGIN = 0.33        # Damodaran 1/2026, Retail (General): biên lợi nhuận gộp mất khi chặn nhầm
+CHURN_Q = 0.27             # Signifyd: 27% khách không quay lại sau khi bị chặn nhầm
+FUTURE_DAYS = 30           # cửa sổ tính chi tiêu sau này của cùng thẻ
+DEFAULT_SCENARIO = "Vừa"
+
+
+def future_legit_spend(feats, dt, amount, y, window_days=FUTURE_DAYS):
+    """Tổng tiền giao dịch HỢP LỆ của cùng uid trong window_days ngày sau mỗi giao dịch (không tính chính nó).
+    uid = card1 + addr1 + ngày mở thẻ, giống đặc trưng lịch sử. Thiếu khóa thì NaN."""
+    card1, addr1, d1 = (feats[c].to_numpy(np.float64) for c in HISTORY_KEYS)
+    start = np.round(np.floor(dt / DAY) - d1)
+    ok = ~(np.isnan(card1) | np.isnan(addr1) | np.isnan(start))
+    code = pd.DataFrame({"a": card1, "b": addr1, "c": start}).groupby(["a", "b", "c"], sort=False, dropna=False).ngroup().to_numpy()
+    out = np.full(len(dt), np.nan)
+    idx = np.flatnonzero(ok)
+    s_idx = idx[np.lexsort((idx, dt[idx], code[idx]))]           # theo (uid, thời gian, thứ tự gốc)
+    key = code[s_idx].astype(np.int64) * np.int64(10**9) + dt[s_idx]
+    csum = np.cumsum(np.where(y[s_idx] == 0, amount[s_idx], 0.0))
+    end = np.searchsorted(key, key + window_days * DAY, side="right") - 1
+    out[s_idx] = csum[end] - csum
+    return out
+
+
+def estimate_s_bar(feats, dt, amount, y, train_idx, window_days=FUTURE_DAYS):
+    """S̄: chi tiêu hợp lệ trung bình trong window_days ngày sau của cùng thẻ, ước lượng trên train
+    (chỉ giao dịch hợp lệ, có đủ khóa uid và đủ window_days ngày quan sát)."""
+    S = future_legit_spend(feats, dt, amount, y, window_days)
+    tr = np.asarray(train_idx)
+    est = tr[(y[tr] == 0) & ~np.isnan(S[tr]) & (dt[tr] + window_days * DAY <= dt[tr].max())]
+    return float(S[est].mean()), int(len(est))
+
+
+def cost_scenarios(s_bar):
+    """3 mức chi phí theo số liệu thực tế. Chặn nhầm tính theo từng giao dịch: g x (Amount + q x S̄)."""
+    return {name: {"label": f"{name} (kiểm tra {m:g} phút)", "review": round(m / 60 * WAGE_PER_HOUR, 2),
+                   "block": None, "margin": GROSS_MARGIN, "churn": CHURN_Q, "s_bar": round(float(s_bar), 2)}
+            for name, m in REVIEW_MINUTES.items()}
+
+
+def scenario_block_cost(scenario, amount):
+    """Chi phí chặn nhầm của kịch bản: hằng số nếu scenario["block"] có giá trị, ngược lại g x (Amount + q x S̄)."""
+    if scenario.get("block") is not None:
+        return scenario["block"]
+    amount = np.asarray(amount, dtype=float)
+    return scenario["margin"] * (amount + scenario["churn"] * scenario["s_bar"])
+
+
 class IEEEFraudScorer:
     """Nạp gói IEEE-CIS một lần, rồi chấm điểm giao dịch mới.
 
@@ -259,7 +311,8 @@ class IEEEFraudScorer:
     def score(self, records, history=None, scenario=None, review_cost=None, block_cost=None, model="v2"):
         """records: dict hoặc DataFrame các giao dịch mới (cột gốc của IEEE-CIS; thiếu cột nào coi là trống).
         model: "v2" (hồi quy logistic gộp XGBoost + Autoencoder) hoặc "xgb" (chỉ XGBoost + Platt).
-"""
+        scenario: tên mức chi phí trong gói ("Thấp", "Vừa", "Cao"); mặc định là default_scenario của gói.
+        review_cost, block_cost: ghi đè chi phí (block_cost có thể là số hoặc mảng theo từng giao dịch)."""
         if model not in ("v2", "xgb"):
             raise ValueError('model phải là "v2" hoặc "xgb"')
         pkg = self.pkg
@@ -275,10 +328,10 @@ class IEEEFraudScorer:
         p_v2 = pkg["lr"].predict_proba(lr_input(raw, af, pkg["lr_features"]))[:, 1]
 
         p = p_v2 if model == "v2" else p_xgb
-        if review_cost is None or block_cost is None:
-            sc = pkg["scenarios"][scenario or pkg["default_scenario"]]
-            review_cost, block_cost = sc["review"], sc["block"]
-        d, benefit = decide_3tier(p, amount, review_cost, block_cost, pkg["analyst_recall"])
+        sc = pkg["scenarios"][scenario or pkg["default_scenario"]]
+        rc = sc["review"] if review_cost is None else review_cost
+        bc = scenario_block_cost(sc, amount) if block_cost is None else block_cost
+        d, benefit = decide_3tier(p, amount, rc, bc, pkg["analyst_recall"])
         return pd.DataFrame({"p_fraud": p, "decision": ACTIONS[d], "review_priority": benefit, "p_xgb": p_xgb,
                              **af, **{c: feats[c].to_numpy() for c in HISTORY_FEATURES},
                              "flag_f1": raw >= pkg["f1_threshold"], "score_raw": raw})
