@@ -1,0 +1,160 @@
+{
+  "note": "chỉ validation; mô hình học trên 90% đầu train, số cây theo early stopping trên 10% cuối train",
+  "params": {
+    "learning_rate": 0.05,
+    "max_depth": 8,
+    "subsample": 0.8,
+    "colsample_bytree": 0.5,
+    "min_child_weight": 1,
+    "reg_lambda": 1,
+    "max_bin": 256,
+    "tree_method": "hist",
+    "device": "cuda",
+    "n_jobs": -1,
+    "random_state": 42
+  },
+  "label_delays": [
+    30,
+    60
+  ],
+  "d_norm": [
+    "D1_n",
+    "D2_n",
+    "D3_n",
+    "D4_n",
+    "D5_n",
+    "D6_n",
+    "D7_n",
+    "D8_n",
+    "D10_n",
+    "D11_n",
+    "D12_n",
+    "D13_n",
+    "D14_n",
+    "D15_n"
+  ],
+  "agg": [
+    "uid_amt_std_prev",
+    "uid_C1_mean_prev",
+    "uid_C13_mean_prev",
+    "uid_C14_mean_prev",
+    "uid_dist1_mean_prev",
+    "uid_P_emaildomain_nunique_prev",
+    "uid_P_emaildomain_changed",
+    "uid_R_emaildomain_nunique_prev",
+    "uid_R_emaildomain_changed",
+    "uid_DeviceInfo_nunique_prev",
+    "uid_DeviceInfo_changed",
+    "uid_id_31_nunique_prev",
+    "uid_id_31_changed"
+  ],
+  "label": {
+    "30": [
+      "uid_fraud_known_30d",
+      "uid_fraud_rate_30d"
+    ],
+    "60": [
+      "uid_fraud_known_60d",
+      "uid_fraud_rate_60d"
+    ]
+  },
+  "n_boot": 1000,
+  "results": [
+    {
+      "bản": "Gốc",
+      "số đặc trưng": 439,
+      "số cây": 452,
+      "thời gian (s)": 62,
+      "PR-AUC val": 0.548892196689394,
+      "ROC-AUC val": 0.9001084978763695,
+      "đặc trưng mới mạnh nhất (hạng gain)": "",
+      "Δ PR-AUC so với Gốc": 0.0,
+      "CI95 dưới": 0.0,
+      "CI95 trên": 0.0
+    },
+    {
+      "bản": "+ D chuẩn hóa",
+      "số đặc trưng": 453,
+      "số cây": 3177,
+      "thời gian (s)": 294,
+      "PR-AUC val": 0.5925073401842152,
+      "ROC-AUC val": 0.9063036492860505,
+      "đặc trưng mới mạnh nhất (hạng gain)": "D2_n (#74), D8_n (#120), D1_n (#160)",
+      "Δ PR-AUC so với Gốc": 0.04361514349482121,
+      "CI95 dưới": 0.03656540932564991,
+      "CI95 trên": 0.050588275175277225
+    },
+    {
+      "bản": "+ gộp theo uid",
+      "số đặc trưng": 452,
+      "số cây": 3281,
+      "thời gian (s)": 308,
+      "PR-AUC val": 0.5844348756323682,
+      "ROC-AUC val": 0.9045184321794606,
+      "đặc trưng mới mạnh nhất (hạng gain)": "uid_C13_mean_prev (#155), uid_R_emaildomain_changed (#173), uid_P_emaildomain_nunique_prev (#183)",
+      "Δ PR-AUC so với Gốc": 0.03554267894297414,
+      "CI95 dưới": 0.029902840290776108,
+      "CI95 trên": 0.04148453791097012
+    },
+    {
+      "bản": "+ D chuẩn hóa + gộp uid (không dùng nhãn)",
+      "số đặc trưng": 466,
+      "số cây": 1828,
+      "thời gian (s)": 179,
+      "PR-AUC val": 0.5780180502863874,
+      "ROC-AUC val": 0.90142747126668,
+      "đặc trưng mới mạnh nhất (hạng gain)": "D2_n (#58), D8_n (#98), D1_n (#112)",
+      "Δ PR-AUC so với Gốc": 0.02912585359699338,
+      "CI95 dưới": 0.02288705246476238,
+      "CI95 trên": 0.03587491550751948
+    },
+    {
+      "bản": "+ nhãn trễ 30 ngày",
+      "số đặc trưng": 441,
+      "số cây": 314,
+      "thời gian (s)": 43,
+      "PR-AUC val": 0.6513708463801499,
+      "ROC-AUC val": 0.9387294784352591,
+      "đặc trưng mới mạnh nhất (hạng gain)": "uid_fraud_known_30d (#2), uid_fraud_rate_30d (#8)",
+      "Δ PR-AUC so với Gốc": 0.10247864969075582,
+      "CI95 dưới": 0.09437521323741146,
+      "CI95 trên": 0.11028910653853613
+    },
+    {
+      "bản": "+ nhãn trễ 60 ngày",
+      "số đặc trưng": 441,
+      "số cây": 450,
+      "thời gian (s)": 56,
+      "PR-AUC val": 0.6123246820608561,
+      "ROC-AUC val": 0.9211147261910703,
+      "đặc trưng mới mạnh nhất (hạng gain)": "uid_fraud_known_60d (#15), uid_fraud_rate_60d (#20)",
+      "Δ PR-AUC so với Gốc": 0.06343248537146207,
+      "CI95 dưới": 0.05724076218441002,
+      "CI95 trên": 0.06988895589556131
+    },
+    {
+      "bản": "Tất cả (trễ 30 ngày)",
+      "số đặc trưng": 468,
+      "số cây": 326,
+      "thời gian (s)": 47,
+      "PR-AUC val": 0.6469896726739934,
+      "ROC-AUC val": 0.93739390381337,
+      "đặc trưng mới mạnh nhất (hạng gain)": "uid_fraud_known_30d (#3), uid_fraud_rate_30d (#8), D1_n (#66)",
+      "Δ PR-AUC so với Gốc": 0.09809747598459939,
+      "CI95 dưới": 0.08959614480116782,
+      "CI95 trên": 0.10632927267805302
+    },
+    {
+      "bản": "Tất cả (trễ 60 ngày)",
+      "số đặc trưng": 468,
+      "số cây": 421,
+      "thời gian (s)": 55,
+      "PR-AUC val": 0.6189268440860204,
+      "ROC-AUC val": 0.9227932859261548,
+      "đặc trưng mới mạnh nhất (hạng gain)": "uid_fraud_known_60d (#16), uid_fraud_rate_60d (#19), D2_n (#48)",
+      "Δ PR-AUC so với Gốc": 0.07003464739662635,
+      "CI95 dưới": 0.06324909412673213,
+      "CI95 trên": 0.0771658065668615
+    }
+  ]
+}

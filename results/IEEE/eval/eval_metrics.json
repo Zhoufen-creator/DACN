@@ -1,0 +1,435 @@
+{
+  "scenarios": {
+    "Thấp": {
+      "label": "Thấp (kiểm tra 5.6 phút)",
+      "review": 3.45,
+      "block": null,
+      "margin": 0.33,
+      "churn": 0.27,
+      "s_bar": 299.01
+    },
+    "Vừa": {
+      "label": "Vừa (kiểm tra 10 phút)",
+      "review": 6.15,
+      "block": null,
+      "margin": 0.33,
+      "churn": 0.27,
+      "s_bar": 299.01
+    },
+    "Cao": {
+      "label": "Cao (kiểm tra 15 phút)",
+      "review": 9.23,
+      "block": null,
+      "margin": 0.33,
+      "churn": 0.27,
+      "s_bar": 299.01
+    }
+  },
+  "default_scenario": "Vừa",
+  "s_bar": 299.0120111007299,
+  "old_b": {
+    "label": "B cũ (kiểm tra 10, chặn nhầm 50)",
+    "review": 10,
+    "block": 50
+  },
+  "n_boot": 2000,
+  "test_probability": [
+    {
+      "mô hình": "XGBoost không lịch sử + Platt",
+      "PR-AUC": 0.5246578119254867,
+      "ROC-AUC": 0.8791194794929267,
+      "log-loss (x1000)": 94.82885900315686,
+      "Brier (x1000)": 22.03800507799741
+    },
+    {
+      "mô hình": "XGBoost có lịch sử + Platt",
+      "PR-AUC": 0.5160234043603646,
+      "ROC-AUC": 0.8788699362685545,
+      "log-loss (x1000)": 95.52599440200034,
+      "Brier (x1000)": 22.215409711919875
+    },
+    {
+      "mô hình": "Hybrid v2",
+      "PR-AUC": 0.5212941477618223,
+      "ROC-AUC": 0.887501533632412,
+      "log-loss (x1000)": 94.17909164354069,
+      "Brier (x1000)": 22.194546718897495
+    }
+  ],
+  "policies": [
+    {
+      "kịch bản": "Thấp (kiểm tra 5.6 phút)",
+      "chính sách": "Duyệt hết",
+      "giảm so với duyệt hết (%)": 0.0,
+      "gian lận bắt được": 0,
+      "gian lận bỏ sót": 4064,
+      "review đúng": 0,
+      "review nhầm": 0,
+      "block đúng": 0,
+      "chặn nhầm": 0,
+      "precision cảnh báo": 0.0
+    },
+    {
+      "kịch bản": "Thấp (kiểm tra 5.6 phút)",
+      "chính sách": "Nhị phân (có lịch sử, ngưỡng F1)",
+      "giảm so với duyệt hết (%)": 21.146550201004587,
+      "gian lận bắt được": 1808,
+      "gian lận bỏ sót": 2256,
+      "review đúng": 0,
+      "review nhầm": 0,
+      "block đúng": 1808,
+      "chặn nhầm": 1077,
+      "precision cảnh báo": 0.6266897746967071
+    },
+    {
+      "kịch bản": "Thấp (kiểm tra 5.6 phút)",
+      "chính sách": "3 mức, không lịch sử",
+      "giảm so với duyệt hết (%)": 74.40484811234296,
+      "gian lận bắt được": 2911,
+      "gian lận bỏ sót": 1153,
+      "review đúng": 2079,
+      "review nhầm": 16960,
+      "block đúng": 832,
+      "chặn nhầm": 98,
+      "precision cảnh báo": 0.14577595272672642
+    },
+    {
+      "kịch bản": "Thấp (kiểm tra 5.6 phút)",
+      "chính sách": "3 mức, có lịch sử",
+      "giảm so với duyệt hết (%)": 73.53448669599535,
+      "gian lận bắt được": 2872,
+      "gian lận bỏ sót": 1192,
+      "review đúng": 2034,
+      "review nhầm": 17211,
+      "block đúng": 838,
+      "chặn nhầm": 104,
+      "precision cảnh báo": 0.14226977757963047
+    },
+    {
+      "kịch bản": "Thấp (kiểm tra 5.6 phút)",
+      "chính sách": "Hybrid v2",
+      "giảm so với duyệt hết (%)": 74.30504793340631,
+      "gian lận bắt được": 2962,
+      "gian lận bỏ sót": 1102,
+      "review đúng": 2139,
+      "review nhầm": 17521,
+      "block đúng": 823,
+      "chặn nhầm": 105,
+      "precision cảnh báo": 0.14387021565960753
+    },
+    {
+      "kịch bản": "Vừa (kiểm tra 10 phút)",
+      "chính sách": "Duyệt hết",
+      "giảm so với duyệt hết (%)": 0.0,
+      "gian lận bắt được": 0,
+      "gian lận bỏ sót": 4064,
+      "review đúng": 0,
+      "review nhầm": 0,
+      "block đúng": 0,
+      "chặn nhầm": 0,
+      "precision cảnh báo": 0.0
+    },
+    {
+      "kịch bản": "Vừa (kiểm tra 10 phút)",
+      "chính sách": "Nhị phân (có lịch sử, ngưỡng F1)",
+      "giảm so với duyệt hết (%)": 21.146550201004587,
+      "gian lận bắt được": 1808,
+      "gian lận bỏ sót": 2256,
+      "review đúng": 0,
+      "review nhầm": 0,
+      "block đúng": 1808,
+      "chặn nhầm": 1077,
+      "precision cảnh báo": 0.6266897746967071
+    },
+    {
+      "kịch bản": "Vừa (kiểm tra 10 phút)",
+      "chính sách": "3 mức, không lịch sử",
+      "giảm so với duyệt hết (%)": 66.36621581864341,
+      "gian lận bắt được": 2549,
+      "gian lận bỏ sót": 1515,
+      "review đúng": 1544,
+      "review nhầm": 10047,
+      "block đúng": 1005,
+      "chặn nhầm": 133,
+      "precision cảnh báo": 0.20025139445360987
+    },
+    {
+      "kịch bản": "Vừa (kiểm tra 10 phút)",
+      "chính sách": "3 mức, có lịch sử",
+      "giảm so với duyệt hết (%)": 66.21694500296358,
+      "gian lận bắt được": 2534,
+      "gian lận bỏ sót": 1530,
+      "review đúng": 1557,
+      "review nhầm": 9858,
+      "block đúng": 977,
+      "chặn nhầm": 136,
+      "precision cảnh báo": 0.2022669220945083
+    },
+    {
+      "kịch bản": "Vừa (kiểm tra 10 phút)",
+      "chính sách": "Hybrid v2",
+      "giảm so với duyệt hết (%)": 66.01167443722838,
+      "gian lận bắt được": 2604,
+      "gian lận bỏ sót": 1460,
+      "review đúng": 1622,
+      "review nhầm": 10327,
+      "block đúng": 982,
+      "chặn nhầm": 137,
+      "precision cảnh báo": 0.1992653810835629
+    },
+    {
+      "kịch bản": "Cao (kiểm tra 15 phút)",
+      "chính sách": "Duyệt hết",
+      "giảm so với duyệt hết (%)": 0.0,
+      "gian lận bắt được": 0,
+      "gian lận bỏ sót": 4064,
+      "review đúng": 0,
+      "review nhầm": 0,
+      "block đúng": 0,
+      "chặn nhầm": 0,
+      "precision cảnh báo": 0.0
+    },
+    {
+      "kịch bản": "Cao (kiểm tra 15 phút)",
+      "chính sách": "Nhị phân (có lịch sử, ngưỡng F1)",
+      "giảm so với duyệt hết (%)": 21.146550201004587,
+      "gian lận bắt được": 1808,
+      "gian lận bỏ sót": 2256,
+      "review đúng": 0,
+      "review nhầm": 0,
+      "block đúng": 1808,
+      "chặn nhầm": 1077,
+      "precision cảnh báo": 0.6266897746967071
+    },
+    {
+      "kịch bản": "Cao (kiểm tra 15 phút)",
+      "chính sách": "3 mức, không lịch sử",
+      "giảm so với duyệt hết (%)": 59.75263344515231,
+      "gian lận bắt được": 2322,
+      "gian lận bỏ sót": 1742,
+      "review đúng": 1211,
+      "review nhầm": 6673,
+      "block đúng": 1111,
+      "chặn nhầm": 161,
+      "precision cảnh báo": 0.25360419397116646
+    },
+    {
+      "kịch bản": "Cao (kiểm tra 15 phút)",
+      "chính sách": "3 mức, có lịch sử",
+      "giảm so với duyệt hết (%)": 60.32610632731969,
+      "gian lận bắt được": 2318,
+      "gian lận bỏ sót": 1746,
+      "review đúng": 1233,
+      "review nhầm": 6587,
+      "block đúng": 1085,
+      "chặn nhầm": 153,
+      "precision cảnh báo": 0.25590638109958047
+    },
+    {
+      "kịch bản": "Cao (kiểm tra 15 phút)",
+      "chính sách": "Hybrid v2",
+      "giảm so với duyệt hết (%)": 60.62843327327674,
+      "gian lận bắt được": 2373,
+      "gian lận bỏ sót": 1691,
+      "review đúng": 1284,
+      "review nhầm": 6712,
+      "block đúng": 1089,
+      "chặn nhầm": 167,
+      "precision cảnh báo": 0.25648508430609596
+    },
+    {
+      "kịch bản": "Vừa (kiểm tra 10 phút)",
+      "chính sách": "Hybrid v2, ngưỡng theo B cũ",
+      "giảm so với duyệt hết (%)": 64.25238685486254,
+      "gian lận bắt được": 2306,
+      "gian lận bỏ sót": 1758,
+      "review đúng": 1171,
+      "review nhầm": 6184,
+      "block đúng": 1135,
+      "chặn nhầm": 150,
+      "precision cảnh báo": 0.26689814814814816
+    }
+  ],
+  "comparisons": [
+    {
+      "so sánh": "có lịch sử − không lịch sử (3 mức)",
+      "kịch bản": "Thấp (kiểm tra 5.6 phút)",
+      "chênh lệch (điểm %)": -0.8703614163476028,
+      "CI95 dưới": -1.7525443881340907,
+      "CI95 trên": 0.01924531408919102,
+      "gian lận bắt thêm": 122,
+      "gian lận bỏ mất": 161,
+      "review nhầm": "16960 -> 17211",
+      "chặn nhầm": "98 -> 104"
+    },
+    {
+      "so sánh": "Hybrid v2 − 3 mức có lịch sử",
+      "kịch bản": "Thấp (kiểm tra 5.6 phút)",
+      "chênh lệch (điểm %)": 0.7705612374109498,
+      "CI95 dưới": -0.23908180774799914,
+      "CI95 trên": 1.6461627757140087,
+      "gian lận bắt thêm": 149,
+      "gian lận bỏ mất": 59,
+      "review nhầm": "17211 -> 17521",
+      "chặn nhầm": "104 -> 105"
+    },
+    {
+      "so sánh": "có lịch sử − không lịch sử (3 mức)",
+      "kịch bản": "Vừa (kiểm tra 10 phút)",
+      "chênh lệch (điểm %)": -0.14927081567983486,
+      "CI95 dưới": -1.3768905364423638,
+      "CI95 trên": 1.1006860651266024,
+      "gian lận bắt thêm": 124,
+      "gian lận bỏ mất": 139,
+      "review nhầm": "10047 -> 9858",
+      "chặn nhầm": "133 -> 136"
+    },
+    {
+      "so sánh": "Hybrid v2 − 3 mức có lịch sử",
+      "kịch bản": "Vừa (kiểm tra 10 phút)",
+      "chênh lệch (điểm %)": -0.20527056573520608,
+      "CI95 dưới": -1.771039014035428,
+      "CI95 trên": 1.0661162357369496,
+      "gian lận bắt thêm": 124,
+      "gian lận bỏ mất": 54,
+      "review nhầm": "9858 -> 10327",
+      "chặn nhầm": "136 -> 137"
+    },
+    {
+      "so sánh": "có lịch sử − không lịch sử (3 mức)",
+      "kịch bản": "Cao (kiểm tra 15 phút)",
+      "chênh lệch (điểm %)": 0.5734728821673833,
+      "CI95 dưới": -1.0704509437347633,
+      "CI95 trên": 2.3000097010674327,
+      "gian lận bắt thêm": 125,
+      "gian lận bỏ mất": 129,
+      "review nhầm": "6673 -> 6587",
+      "chặn nhầm": "161 -> 153"
+    },
+    {
+      "so sánh": "Hybrid v2 − 3 mức có lịch sử",
+      "kịch bản": "Cao (kiểm tra 15 phút)",
+      "chênh lệch (điểm %)": 0.3023269459570524,
+      "CI95 dưới": -0.9376410525440615,
+      "CI95 trên": 1.5115939875486462,
+      "gian lận bắt thêm": 103,
+      "gian lận bỏ mất": 48,
+      "review nhầm": "6587 -> 6712",
+      "chặn nhầm": "153 -> 167"
+    },
+    {
+      "so sánh": "chi phí thực − kịch bản B cũ (Hybrid v2)",
+      "kịch bản": "Vừa (kiểm tra 10 phút)",
+      "chênh lệch (điểm %)": 1.7592875823658365,
+      "CI95 dưới": 0.553771142257609,
+      "CI95 trên": 3.067162835115296,
+      "gian lận bắt thêm": 298,
+      "gian lận bỏ mất": 0,
+      "review nhầm": "6184 -> 10327",
+      "chặn nhầm": "150 -> 137"
+    }
+  ],
+  "cluster_holdout": [
+    {
+      "cụm giấu": 0,
+      "kịch bản": "Thấp (kiểm tra 5.6 phút)",
+      "gian lận bị giấu ở test": 2254,
+      "bắt được: nhị phân": 0,
+      "bắt được: 3 mức": 2,
+      "bắt được: Hybrid v2": 4,
+      "gian lận khác: 3 mức / v2": "1044 / 1090 (của 1810)",
+      "review nhầm: 3 mức / v2": "12541 / 12086",
+      "v2 − 3 mức (điểm %)": 0.7574880953176213
+    },
+    {
+      "cụm giấu": 0,
+      "kịch bản": "Vừa (kiểm tra 10 phút)",
+      "gian lận bị giấu ở test": 2254,
+      "bắt được: nhị phân": 0,
+      "bắt được: 3 mức": 1,
+      "bắt được: Hybrid v2": 1,
+      "gian lận khác: 3 mức / v2": "862 / 907 (của 1810)",
+      "review nhầm: 3 mức / v2": "7837 / 7593",
+      "v2 − 3 mức (điểm %)": 0.1353620967967439
+    },
+    {
+      "cụm giấu": 0,
+      "kịch bản": "Cao (kiểm tra 15 phút)",
+      "gian lận bị giấu ở test": 2254,
+      "bắt được: nhị phân": 0,
+      "bắt được: 3 mức": 0,
+      "bắt được: Hybrid v2": 1,
+      "gian lận khác: 3 mức / v2": "721 / 787 (của 1810)",
+      "review nhầm: 3 mức / v2": "5603 / 5457",
+      "v2 − 3 mức (điểm %)": 1.182743721117073
+    },
+    {
+      "cụm giấu": 1,
+      "kịch bản": "Thấp (kiểm tra 5.6 phút)",
+      "gian lận bị giấu ở test": 1810,
+      "bắt được: nhị phân": 0,
+      "bắt được: 3 mức": 3,
+      "bắt được: Hybrid v2": 5,
+      "gian lận khác: 3 mức / v2": "1821 / 1824 (của 2254)",
+      "review nhầm: 3 mức / v2": "3343 / 3237",
+      "v2 − 3 mức (điểm %)": 0.5470857867090159
+    },
+    {
+      "cụm giấu": 1,
+      "kịch bản": "Vừa (kiểm tra 10 phút)",
+      "gian lận bị giấu ở test": 1810,
+      "bắt được: nhị phân": 0,
+      "bắt được: 3 mức": 0,
+      "bắt được: Hybrid v2": 0,
+      "gian lận khác: 3 mức / v2": "1661 / 1664 (của 2254)",
+      "review nhầm: 3 mức / v2": "1981 / 1957",
+      "v2 − 3 mức (điểm %)": 0.0752279603500861
+    },
+    {
+      "cụm giấu": 1,
+      "kịch bản": "Cao (kiểm tra 15 phút)",
+      "gian lận bị giấu ở test": 1810,
+      "bắt được: nhị phân": 0,
+      "bắt được: 3 mức": 0,
+      "bắt được: Hybrid v2": 0,
+      "gian lận khác: 3 mức / v2": "1539 / 1543 (của 2254)",
+      "review nhầm: 3 mức / v2": "1300 / 1317",
+      "v2 − 3 mức (điểm %)": 0.04512910668780759
+    }
+  ],
+  "holdout_coef": [
+    {
+      "feature": "xgb_logit",
+      "bản chính": 1.6998745197730842,
+      "giấu cụm 0": 1.9350771176063521,
+      "giấu cụm 1": 1.9187389761076552
+    },
+    {
+      "feature": "ae_mse",
+      "bản chính": -0.05135929243329119,
+      "giấu cụm 0": 0.0933964881080632,
+      "giấu cụm 1": 0.17970742677922955
+    },
+    {
+      "feature": "ae_max",
+      "bản chính": 0.20880003401611746,
+      "giấu cụm 0": 0.11808053143134113,
+      "giấu cụm 1": -0.047794306607398404
+    },
+    {
+      "feature": "ae_lat",
+      "bản chính": 0.3015906900839789,
+      "giấu cụm 0": 0.30580943338443956,
+      "giấu cụm 1": 0.0599109489014497
+    }
+  ],
+  "scorer_check": {
+    "đặc trưng lịch sử": true,
+    "xác suất Platt": true,
+    "3 đặc trưng AE": true,
+    "xác suất v2": true,
+    "quyết định v2": true,
+    "quyết định model='xgb'": true
+  },
+  "scorer_latency_ms": 90.60462600000392
+}

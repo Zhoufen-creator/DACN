@@ -1,0 +1,44 @@
+{
+  "n_cols": 194,
+  "n_iter": 74,
+  "train_time_s": 466.4223841999992,
+  "ranking_val": [
+    {
+      "đặc trưng": "ae_mse",
+      "ROC-AUC": 0.658804,
+      "PR-AUC": 0.082932
+    },
+    {
+      "đặc trưng": "ae_max",
+      "ROC-AUC": 0.582556,
+      "PR-AUC": 0.049973
+    },
+    {
+      "đặc trưng": "ae_lat",
+      "ROC-AUC": 0.637169,
+      "PR-AUC": 0.062223
+    },
+    {
+      "đặc trưng": "maha",
+      "ROC-AUC": 0.695434,
+      "PR-AUC": 0.099091
+    }
+  ],
+  "score_quantiles": {
+    "trung vị": {
+      "train (hợp lệ, mẫu học)": 0.126074,
+      "validation (hợp lệ)": 0.180125,
+      "test (tất cả, không dùng nhãn)": 0.199455
+    },
+    "phân vị 90%": {
+      "train (hợp lệ, mẫu học)": 0.659354,
+      "validation (hợp lệ)": 0.798375,
+      "test (tất cả, không dùng nhãn)": 0.840702
+    },
+    "phân vị 99%": {
+      "train (hợp lệ, mẫu học)": 1.476115,
+      "validation (hợp lệ)": 2.066574,
+      "test (tất cả, không dùng nhãn)": 2.263104
+    }
+  }
+}
