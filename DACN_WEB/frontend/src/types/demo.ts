@@ -1,4 +1,5 @@
-export type Scenario = 'A' | 'B' | 'C'
+export type Scenario = 'Thấp' | 'Vừa' | 'Cao'
+export const SCENARIO_LIST: Scenario[] = ['Thấp', 'Vừa', 'Cao']
 
 export interface ResearchModel {
   id: number
@@ -18,11 +19,32 @@ export interface QuickConfig {
   models: ResearchModel[]
 }
 
+export interface StudyPolicy {
+  scenario: Scenario
+  review_cost: number
+  review_minutes: number
+  margin: number
+  churn: number
+  s_bar: number
+  default: boolean
+  cost_reduction: number
+  approve: number
+  review: number
+  block: number
+  caught: number
+  missed: number
+  false_review: number
+  false_block: number
+}
+
 export interface ResearchStatus {
   dataset_present: boolean
+  history_present: boolean
+  dataset_file: string
+  history_file: string
   split_counts: [number, number][]
   artifacts: {name: string; path: string; present: boolean}[]
-  study: {name: string; source: string; metrics: Record<string, number>}[]
+  study: {name: string; source: string; metrics: Record<string, number>; policies?: StudyPolicy[]}[]
 }
 
 export interface GroupSummary {
@@ -30,6 +52,9 @@ export interface GroupSummary {
   name: string
   test_type: 'REPLAY' | 'BATCH'
 }
+
+export type Outcomes = Record<'APPROVE_FRAUD' | 'APPROVE_LEGIT' | 'REVIEW_FRAUD' | 'REVIEW_LEGIT' |
+  'RECOMMEND_BLOCK_FRAUD' | 'RECOMMEND_BLOCK_LEGIT', number>
 
 export interface RunMetrics {
   success: number
@@ -45,6 +70,7 @@ export interface RunMetrics {
   policy?: {
     decision_counts?: Record<string, number>; expected_cost?: number | null
     false_blocks_labelled?: number | null; simulated_labelled_cost?: number | null; simulated_cost_rows?: number
+    approve_all_cost?: number | null; outcomes?: Outcomes | null; fraud_rate?: number | null
   }
 }
 

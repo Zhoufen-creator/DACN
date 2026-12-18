@@ -4,7 +4,7 @@ import { json, search } from '../services/api'
 import { useQuery } from '../hooks/useQuery'
 import { useAction } from '../hooks/useAction'
 import { Badge, Notice, PageHeader, Pager, Section, State } from '../components/ui'
-import { date, fmt, label, percent } from '../components/format'
+import { date, label, percent, usd } from '../components/format'
 import type { AnalystResult } from '../types/demo'
 
 export function ReviewsPage() {
@@ -45,7 +45,7 @@ export function ReviewsPage() {
       <Pager offset={offset} count={queue.data?.length ?? 0} setOffset={setOffset}/>
     </Section>
     {selected && <Section title={'Giao dịch #' + selected.transaction_id} actions={<button onClick={() => setSelected(undefined)}>Đóng</button>}>
-      <div className="form-body"><p>Số tiền {fmt(selected.amount)} · Xác suất gian lận {percent(selected.fraud_probability)} · Lợi ích kiểm tra {fmt(selected.review_benefit)}</p>
+      <div className="form-body"><p>Số tiền {usd(selected.amount)} · Xác suất gian lận {percent(selected.fraud_probability)} · Lợi ích kiểm tra {usd(selected.review_benefit)}</p>
         {selected.review_status === 'PENDING_REVIEW' && <div><button className="primary" type="button" disabled={action.busy} onClick={() => {
           void action.run(async () => {
             const updated = await json<Partial<AnalystResult>>(`/reviews/${selected.id}/claim`, {})
@@ -59,8 +59,8 @@ export function ReviewsPage() {
         </form>}
       </div>
     </Section>}
-    <Section title="Giao dịch vừa tiếp nhận từ Replay">
-      <State loading={feed.loading && !feed.data} error={feed.error} empty={!feed.data?.length} message="Chưa có giao dịch phát lại để hiển thị.">
+    <Section title="Giao dịch vừa được hệ thống chấm">
+      <State loading={feed.loading && !feed.data} error={feed.error} empty={!feed.data?.length} message="Chưa có giao dịch nào được chấm.">
         <div className="table-wrap"><table><thead><tr><th>Giao dịch</th><th>Số tiền</th><th>Xác suất gian lận</th><th>Đề xuất</th>
           <th>Chi phí ước tính</th><th>Lợi ích kiểm tra</th><th>Tiếp nhận lúc</th></tr></thead>
           <tbody>{feed.data?.map(row => <tr key={row.id}><ResultCells row={row}/><td>{date(row.received_at)}</td></tr>)}</tbody></table></div>
@@ -70,6 +70,6 @@ export function ReviewsPage() {
 }
 
 function ResultCells({ row }: {row: AnalystResult}) {
-  return <><th>#{row.transaction_id}</th><td>{fmt(row.amount)}</td><td>{percent(row.fraud_probability)}</td>
-    <td><Badge value={row.system_decision}/></td><td>{fmt(row.expected_cost)}</td><td>{fmt(row.review_benefit)}</td></>
+  return <><th>#{row.transaction_id}</th><td>{usd(row.amount)}</td><td>{percent(row.fraud_probability)}</td>
+    <td><Badge value={row.system_decision}/></td><td>{usd(row.expected_cost)}</td><td>{usd(row.review_benefit)}</td></>
 }

@@ -5,7 +5,10 @@ import { useQuery } from '../hooks/useQuery'
 import type { Model } from '../types/registry'
 import type { Policy } from '../types/policies'
 import { Notice, PageHeader, Pager, Section, State, Values } from '../components/ui'
-import { fmt, label, percent } from '../components/format'
+import { fmt, label, percent, usd } from '../components/format'
+
+const blockCost = (p: Policy) => p.block_margin == null ? fmt(p.false_block_cost)
+  : `${percent(p.block_margin)} × (số tiền + ${percent(p.block_churn)} × ${usd(p.block_s_bar)})`
 import { useAction } from '../hooks/useAction'
 
 export function PoliciesPage() {
@@ -58,7 +61,7 @@ export function PoliciesPage() {
       <State loading={query.loading} error={query.error} empty={!query.data?.length}>
         <div className="table-wrap"><table><thead><tr><th>Chính sách</th><th>Phiên bản</th><th>Phương pháp</th><th>Chi phí kiểm tra / chặn nhầm</th><th>Tỷ lệ phát hiện</th><th>Giới hạn lô</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
         <tbody>{query.data?.map(row => <tr key={row.id}><td><strong>{row.name}</strong></td><td>v{row.version}</td><td>{label(row.decision_method)}</td>
-          <td>{fmt(row.review_cost)} / {fmt(row.false_block_cost)}</td><td>{percent(row.detect_rate)}</td><td>{fmt(row.max_review_limit)}</td>
+          <td>{fmt(row.review_cost)} / {blockCost(row)}</td><td>{percent(row.detect_rate)}</td><td>{fmt(row.max_review_limit)}</td>
           <td>{row.is_active ? 'Đang áp dụng' : 'Chưa kích hoạt'}</td><td><div className="actions">
             <button onClick={() => setDetail(row.id)}>Chi tiết</button>{row.decision_method === 'EXPECTED_COST' && <button onClick={() => setEditing(row)}>Tạo phiên bản</button>}
             {!row.is_active && <button onClick={() => setActivation(row)}>Kích hoạt</button>}
@@ -68,7 +71,7 @@ export function PoliciesPage() {
     {detail !== null && <Section title={'Chính sách #' + detail} actions={<button onClick={() => setDetail(null)}>Đóng</button>}>
       <State loading={info.loading} error={info.error}>{info.data && <Values values={{
         'Tên': info.data.name, 'Phiên bản': info.data.version, 'Phương pháp': label(info.data.decision_method),
-        'Chi phí kiểm tra': fmt(info.data.review_cost), 'Chi phí chặn nhầm': fmt(info.data.false_block_cost),
+        'Chi phí kiểm tra': fmt(info.data.review_cost), 'Chi phí chặn nhầm': blockCost(info.data),
         'Tỷ lệ phát hiện': percent(info.data.detect_rate), 'Giới hạn kiểm tra theo lô': fmt(info.data.max_review_limit),
       }}/>}</State></Section>}
   </>

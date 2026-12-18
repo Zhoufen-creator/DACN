@@ -19,7 +19,7 @@ export function Login() {
   }
   return <main className="login-page">
     <div className="login-panel">
-      <div className="brand login-brand"><span className="brand-icon"><ShieldCheck size={22}/></span><strong>DACN Web</strong></div>
+      <div className="brand login-brand"><span className="brand-icon"><ShieldCheck size={22}/></span><strong>Chống gian lận thẻ</strong></div>
       <div className="login-art"><Activity size={156} strokeWidth={0.85}/></div>
       <div><h2>Giám sát rủi ro<br/>giao dịch thẻ</h2><p>Tra cứu giao dịch, theo dõi kết quả đánh giá và xử lý các lượt cần kiểm tra.</p></div>
     </div>
