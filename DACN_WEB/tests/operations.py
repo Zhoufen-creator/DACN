@@ -57,7 +57,7 @@ def seed(db, transaction_id, policy_id):
     # Registry and prediction fixtures exist only in this dedicated test database.
     model = ModelVersion(
         name="fixture", version="software-test", artifact_path="unused", calibrator_path="unused",
-        feature_schema_json=["Amount", "V1"], metadata_json={"threshold": 0.5}, is_active=True,
+        feature_schema_json=["TransactionDT", "TransactionAmt", "V1"], metadata_json={"threshold": 0.5}, is_active=True,
     )
     db.add(model)
     db.flush()
@@ -108,21 +108,21 @@ def workflows(admin, analyst, dataset_name):
 
     csv_path = "/api/transactions/csv?name=" + dataset_name
     csv_request(csv_path, admin, 422, b"")
-    csv_request(csv_path, admin, 422, b"Amount,V1\n")
-    csv_request(csv_path, admin, 422, b"Invalid,Class\n1,0\n")
-    csv_request(csv_path, admin, 422, b"Amount,V1\xff")
-    csv_request(csv_path, admin, 422, b'Amount,V1\n1,"unfinished')
-    all_invalid = csv_request(csv_path + "&validate_only=true", admin, 200, b"Amount,V1\ninf,1\n2,word\n3,\n")
+    csv_request(csv_path, admin, 422, b"TransactionDT,TransactionAmt,V1\n")
+    csv_request(csv_path, admin, 422, b"Invalid,isFraud\n1,0\n")
+    csv_request(csv_path, admin, 422, b"TransactionDT,TransactionAmt\xff")
+    csv_request(csv_path, admin, 422, b'TransactionDT,TransactionAmt\n1,"unfinished')
+    all_invalid = csv_request(csv_path + "&validate_only=true", admin, 200, b"TransactionDT,TransactionAmt,V1\n1,inf,1\n2,word,1\n3,,1\n")
     assert all_invalid["rejected"] == 3 and all_invalid["inserted"] == 0
     connection = HTTPConnection("127.0.0.1", PORT, timeout=8)
     connection.request("POST", csv_path, headers={"Authorization": f"Bearer {admin}",
-                       "Content-Type": "text/csv", "Content-Length": str(16 * 1024 * 1024 + 1),
+                       "Content-Type": "text/csv", "Content-Length": str(256 * 1024 * 1024 + 1),
                        "Expect": "100-continue"})
     response = connection.getresponse()
     assert response.status == 413
     connection.close()
-    csv_request(csv_path, analyst, 403, b"Amount,V1\n100,1\n")
-    raw = b"Amount,V1,Time,Class,TransactionId\n100,1,8,1,A1\n200,1,9,0,A2\n-1,1,10,1,A3\n"
+    csv_request(csv_path, analyst, 403, b"TransactionDT,TransactionAmt\n1,100\n")
+    raw = b"TransactionAmt,V1,TransactionDT,isFraud,TransactionID\n100,1,8,1,A1\n200,1,9,0,A2\n-1,1,10,1,A3\n"
     preview = csv_request(csv_path + "&validate_only=true", admin, 200, raw)
     assert preview["valid"] == 2 and preview["inserted"] == 0 and preview["rejected"] == 1
     first = csv_request(csv_path, admin, 200, raw)
@@ -235,13 +235,13 @@ def worker_fixture(dataset, admin_id, model_id, cost_id, threshold):
         cost.is_active = True
         db.commit()
 
-        def sample_score(model, amount, features):
-            probability = 0.7 if amount == 100 else 0.3
+        def sample_score(model, record, history=None):
+            probability = 0.7 if record["TransactionAmt"] == 100 else 0.3
             return ModelOutput(threshold=0.5, predicted_prob=probability, calibrated_prob=probability)
 
         with patch("app.services.runs.assert_model_ready"), patch(
             "app.services.predictions.NotebookAdapter.predict", side_effect=sample_score
-        ):
+        ), patch("app.services.history.history_for", return_value=None), patch("app.services.runs.history_for", return_value=None):
             batch = RunInput(name="Software batch", test_type="BATCH", dataset_key=dataset,
                              model_version_id=model_id, policy_id=cost.id, limit=2, review_limit=1)
             run = runs.start(db, admin, batch)
@@ -295,12 +295,12 @@ def worker_fixture(dataset, admin_id, model_id, cost_id, threshold):
                                  is_active=True)
         db.add(secondary)
         db.flush()
-        shared = {"group_id": group_id, "analyst_replay": True, "scenario": "B",
+        shared = {"group_id": group_id, "analyst_replay": True, "scenario": "Vừa",
                   "scenario_policy_id": cost.id}
         with patch("app.services.runs.assert_model_ready"), patch(
             "app.services.runs.NotebookAdapter.predict_many",
-            side_effect=lambda model, items: [sample_score(model, amount, features) for amount, features in items],
-        ):
+            side_effect=lambda model, records, history=None: [sample_score(model, record) for record in records],
+        ), patch("app.services.runs.history_for", return_value=None):
             for version, policy_id in ((model, cost.id), (secondary, threshold)):
                 runs.start(db, admin, RunInput(name="Software group", test_type="REPLAY", dataset_key=dataset,
                            model_version_id=version.id, policy_id=policy_id, limit=2), group_config=shared)
@@ -331,10 +331,10 @@ def rejected_artifacts():
 def registry_lifecycle():
     # Stub artifact checks only; all registry operations below use real PostgreSQL rows.
     with Session(engine(), expire_on_commit=False) as db, patch(
-        "app.services.registry.inspect_version", return_value=(0.5, ["Amount", "V1"]),
+        "app.services.registry.inspect_version", return_value=(0.5, ["TransactionDT", "TransactionAmt", "V1"]),
     ):
         admin = db.scalar(select(User).where(User.username == "admin"))
-        model_kind = "random_forest"
+        model_kind = "ieee"
         old = registry.register(db, model_kind, Artifact(version="fixture-before", sha256="a" * 64), actor=admin)
         newest = registry.register(db, model_kind, Artifact(version="fixture-after", sha256="b" * 64), actor=admin, activate=True)
         assert newest.is_active and not old.is_active

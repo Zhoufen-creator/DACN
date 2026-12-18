@@ -141,7 +141,7 @@ def main():
         request("/api/transactions", 401)
         for invalid in (
             {"amount": -1}, {"amount": "10.25"}, {"features_json": {"V1": True}},
-            {"features_json": {"Class": 1}}, {"features_json": {"V1": "NaN"}},
+            {"features_json": {"isFraud": 1}}, {"features_json": {"V1": None}},
             {"source_transaction_time": -1}, {"ground_truth_class": 2},
         ):
             request("/api/transactions", 422, admin_token, {**sample, **invalid})
