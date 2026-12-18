@@ -5,7 +5,7 @@ from importlib.metadata import PackageNotFoundError, version
 
 from app.core.config import settings
 from app.core.errors import AppError
-from app.integrations.ml import ANOMALY_MODELS, MODELS, MODEL_LABELS, PLATT_REPORT, artifact_paths, read_calibrator, read_model, read_platt_report
+from app.integrations.ml import MODELS, MODEL_LABELS, artifact_paths, read_model
 from app.models.registry import ModelVersion
 from app.repositories import demo, registry
 from app.repositories.records import add, get_record, lock_scope
@@ -34,22 +34,14 @@ def manifest():
         raise AppError(503, "manifest_unavailable", "Manifest triển khai không đọc được hoặc sai cấu trúc.") from exc
 
 
-def inspect_version(kind, artifact, digest, calibrator_digest, libraries, calibrator_path=None):
+def inspect_version(kind, artifact, digest, libraries):
     config = settings()
     for library, expected_version in libraries.items():
         if library not in {"numpy", "scikit-learn", "xgboost", "joblib"} or version(library) != expected_version:
             raise ValueError("Phiên bản thư viện không khớp manifest.")
-    expected, calibrator = artifact_paths(kind)
-    if kind not in MODELS or expected != artifact:
+    if kind not in MODELS or artifact_paths(kind)[0] != artifact:
         raise ValueError("Path không thuộc danh sách artifact hỗ trợ.")
     _, threshold, features = read_model(config.artifact_root, kind, digest)
-    if calibrator_digest:
-        if kind in ANOMALY_MODELS:
-            raise ValueError("Isolation Forest không hỗ trợ bộ Platt xác suất.")
-        if calibrator_path == PLATT_REPORT:
-            read_platt_report(config.dacn_root, kind, calibrator_digest)
-        else:
-            read_calibrator(config.artifact_root, kind, calibrator_digest)
     return threshold, features
 
 
@@ -57,15 +49,11 @@ def assert_model_ready(model):
     metadata = model.metadata_json
     kind = metadata.get("kind")
     try:
-        if kind not in MODELS or (
-            bool(model.calibrator_path) != bool(metadata.get("calibrator_sha256"))
-            or (model.calibrator_path and model.calibrator_path not in (artifact_paths(kind)[1], PLATT_REPORT))
-        ):
+        # Gói IEEE chứa sẵn bộ hiệu chỉnh xác suất, nên calibrator_path trỏ vào chính gói đó.
+        if kind not in MODELS or model.calibrator_path != artifact_paths(kind)[1] \
+                or metadata.get("calibrator_sha256") != metadata.get("sha256"):
             raise ValueError("Metadata không hợp lệ.")
-        threshold, features = inspect_version(
-            kind, model.artifact_path, metadata["sha256"], metadata.get("calibrator_sha256"),
-            metadata.get("libraries", {}), model.calibrator_path,
-        )
+        threshold, features = inspect_version(kind, model.artifact_path, metadata["sha256"], metadata.get("libraries", {}))
         if features != model.feature_schema_json or threshold != metadata["threshold"]:
             raise ValueError("Hợp đồng registry khác artifact.")
     except Exception as exc:
@@ -85,13 +73,11 @@ def register(db, kind, spec, actor=None, activate=False):
     if kind not in MODELS:
         raise AppError(404, "artifact_not_approved", "Artifact không có trong manifest được xác nhận.")
     path, calibrator = artifact_paths(kind)
-    digest = spec.calibrator_sha256 or spec.platt_report_sha256
-    if spec.platt_report_sha256:
-        calibrator = PLATT_REPORT
-    if digest is None:
-        calibrator = None
+    digest = spec.sha256   # bộ hiệu chỉnh nằm trong cùng gói
     try:
-        threshold, features = inspect_version(kind, path, spec.sha256, digest, spec.libraries, calibrator)
+        if spec.calibrator_sha256 or spec.platt_report_sha256:
+            raise ValueError("Gói IEEE đã gồm bộ hiệu chỉnh; không khai báo calibrator riêng.")
+        threshold, features = inspect_version(kind, path, spec.sha256, spec.libraries)
     except Exception as exc:
         logger.warning("Manifest artifact %s could not be verified (%s)", kind, type(exc).__name__)
         raise AppError(503, "model_unavailable", "Artifact thiếu, sai checksum hoặc không tương thích.") from exc

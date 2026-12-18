@@ -1,5 +1,12 @@
+"""Nối Web với gói mô hình của DACN (pipeline IEEE-CIS).
+
+Web không tự cài lại cách tính đặc trưng: mọi bước (đặc trưng, lịch sử thẻ, xác suất) đều gọi IEEEFraudScorer
+trong DACN/module/IEEE/ieee_pipeline.py, nên kết quả trên Web khớp với notebook.
+"""
 import hashlib
+import importlib
 import logging
+import sys
 import warnings
 from dataclasses import dataclass
 from functools import lru_cache
@@ -11,33 +18,39 @@ from app.models.registry import ModelVersion
 
 
 logger = logging.getLogger(__name__)
-MODELS = {
-    "random_forest": ("sklearn.ensemble._forest", "RandomForestClassifier"),
-    "xgboost": ("xgboost.sklearn", "XGBClassifier"),
-    "isolation_forest": ("sklearn.ensemble._iforest", "IsolationForest"),
-    "isolation_forest_selected": ("sklearn.ensemble._iforest", "IsolationForest"),
-}
-MODEL_LABELS = {"xgboost": "XGBoost", "random_forest": "Random Forest",
-                "isolation_forest": "Isolation Forest",
-                "isolation_forest_selected": "Isolation Forest (chọn đặc trưng)"}
-FEATURES = [*(f"V{i}" for i in range(1, 29)), "Amount"]
-ANOMALY_MODELS = {"isolation_forest", "isolation_forest_selected"}
-PLATT_REPORT = "results/cost_aware_metrics.json"
+# Tên nội bộ -> đường dẫn gói trong thư mục trọng số. Gói đã chứa sẵn bộ hiệu chỉnh xác suất.
+MODELS = {"ieee": "models/IEEE/ieee_package.joblib"}
+MODEL_LABELS = {"ieee": "Mô hình phát hiện gian lận"}
+PACKAGE_VERSION = "ieee-1"
+TIME_FIELD, AMOUNT_FIELD, LABEL_FIELD, ID_FIELD = "TransactionDT", "TransactionAmt", "isFraud", "TransactionID"
+HISTORY_COLUMNS = [TIME_FIELD, AMOUNT_FIELD, "card1", "addr1", "D1"]
 
 
 @dataclass(frozen=True)
 class ModelOutput:
-    threshold: float
+    threshold: float | None
     raw_score: float | None = None
     predicted_prob: float | None = None
     calibrated_prob: float | None = None
 
 
 def artifact_paths(name: str) -> tuple[str, str]:
-    return f"results/{name}.joblib", f"results/{name}_platt.joblib"
+    """(gói mô hình, bộ hiệu chỉnh). Hai đường dẫn trùng nhau vì gói đã gồm bộ hiệu chỉnh."""
+    return MODELS[name], MODELS[name]
 
 
-@lru_cache(maxsize=12)
+@lru_cache(maxsize=2)
+def pipeline(code_root: Path):
+    """Nạp module pipeline từ thư mục DACN (chỉ đọc)."""
+    root = str(code_root.resolve())
+    if not (code_root / "module" / "IEEE" / "ieee_pipeline.py").is_file():
+        raise FileNotFoundError("Không tìm thấy module/IEEE/ieee_pipeline.py trong DACN_ROOT.")
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    return importlib.import_module("module.IEEE.ieee_pipeline")
+
+
+@lru_cache(maxsize=4)
 def load_verified(root: Path, relative: str, digest: str):
     path = (root / relative).resolve()
     if not path.is_relative_to(root.resolve()):
@@ -54,112 +67,88 @@ def load_verified(root: Path, relative: str, digest: str):
             return joblib.load(artifact)
 
 
-@lru_cache(maxsize=8)
-def read_platt_report(root: Path, name: str, digest: str):
-    import json
-
-    path = (root / PLATT_REPORT).resolve()
-    if not path.is_relative_to(root.resolve()):
-        raise ValueError("Báo cáo nằm ngoài DACN_ROOT.")
-    contents = path.read_bytes()
-    if hashlib.sha256(contents).hexdigest() != digest:
-        raise ValueError("SHA-256 của báo cáo Platt không khớp.")
-    report = json.loads(contents)
-    if (report["split"], report["seed"]) != ("time", 42):
-        raise ValueError("Báo cáo Platt cần thuộc lần chia theo thời gian, seed 42.")
-    saved = report["platt"][MODEL_LABELS[name]]
-    coef, intercept = float(saved["coef"]), float(saved["intercept"])
-    if not (isfinite(coef) and isfinite(intercept)):
-        raise ValueError("Tham số Platt không hợp lệ.")
-    return coef, intercept
-
-
-def class_path(model):
-    return type(model).__module__, type(model).__name__
-
-
 def read_model(root: Path, name: str, digest: str):
-    bundle = load_verified(root, artifact_paths(name)[0], digest)
-    model, threshold, names = bundle["model"], float(bundle["threshold"]), bundle["features"]
-    if class_path(model) != MODELS[name]:
-        raise ValueError("Loại mô hình không khớp notebook.")
-    if not isinstance(names, (list, tuple)) or not all(isinstance(n, str) and n for n in names):
-        raise ValueError("Danh sách đặc trưng không hợp lệ.")
-    if (not names or len(names) != len(set(names)) or not set(names).issubset(FEATURES)
-            or (name != "isolation_forest_selected" and list(names) != FEATURES)):
-        raise ValueError("Đặc trưng không khớp hợp đồng của notebook.")
-    if model.n_features_in_ != len(names) or not isfinite(threshold):
-        raise ValueError("Số đặc trưng hoặc ngưỡng mô hình không hợp lệ.")
-    if name not in ANOMALY_MODELS and (list(model.classes_) != [0, 1] or not 0 <= threshold <= 1):
-        raise ValueError("Mô hình nhị phân phải dùng thứ tự lớp [0, 1] và ngưỡng xác suất.")
-    return model, threshold, list(names)
+    """Kiểm tra gói và trả về (gói, ngưỡng, danh sách cột dữ liệu gốc mà gói nhận)."""
+    if name not in MODELS:
+        raise ValueError("Mô hình không thuộc danh sách hỗ trợ.")
+    pkg = load_verified(root, MODELS[name], digest)
+    if not isinstance(pkg, dict) or pkg.get("version") != PACKAGE_VERSION:
+        raise ValueError("Gói mô hình không đúng phiên bản IEEE.")
+    names = pkg.get("raw_columns")
+    if (not isinstance(names, list) or not names or len(names) != len(set(names))
+            or not all(isinstance(n, str) and n for n in names) or AMOUNT_FIELD not in names):
+        raise ValueError("Danh sách cột của gói không hợp lệ.")
+    if list(pkg["xgb"].classes_) != [0, 1]:
+        raise ValueError("Mô hình phải dùng thứ tự lớp [0, 1].")
+    threshold = float(pkg["f1_threshold"])
+    if not isfinite(threshold):
+        raise ValueError("Ngưỡng không hợp lệ.")
+    return pkg, threshold, [TIME_FIELD, *names]
 
 
-def read_calibrator(root: Path, name: str, digest: str):
-    calibrator = load_verified(root, artifact_paths(name)[1], digest)
-    if (class_path(calibrator) != ("sklearn.linear_model._logistic", "LogisticRegression")
-            or calibrator.n_features_in_ != 1 or list(calibrator.classes_) != [0, 1]):
-        raise ValueError("Bộ hiệu chỉnh không theo hợp đồng Platt trên logit.")
-    return calibrator
+def categorical_columns(root: Path, version: ModelVersion) -> set[str]:
+    """Cột phân loại (giữ dạng chữ khi nhập dữ liệu), lấy từ bảng mã trong gói."""
+    pkg, _, _ = read_model(root, version.metadata_json["kind"], version.metadata_json["sha256"])
+    return set(pkg["cat_maps"])
+
+
+@lru_cache(maxsize=4)
+def scorer(root: Path, code_root: Path, digest: str):
+    pkg, _, _ = read_model(root, "ieee", digest)
+    module = pipeline(code_root)
+    obj = module.IEEEFraudScorer.__new__(module.IEEEFraudScorer)   # dùng gói đã kiểm tra SHA-256, không đọc lại tệp
+    obj.pkg = pkg
+    return obj
+
+
+def to_record(amount: float, time: float | None, features: dict) -> dict:
+    if time is None:
+        raise AppError(422, "time_required", "Giao dịch cần TransactionDT để tính lịch sử thẻ.")
+    return {**features, TIME_FIELD: time, AMOUNT_FIELD: amount}
 
 
 class NotebookAdapter:
     def __init__(self, root: Path, *, research_root: Path | None = None):
         self.root = root
-        self.research_root = research_root or root
+        self.code_root = research_root or root
 
-    def predict(self, version: ModelVersion, amount: float, features: dict[str, float]) -> ModelOutput:
-        return self.predict_many(version, [(amount, features)])[0]
+    def predict(self, version: ModelVersion, record: dict, history=None) -> ModelOutput:
+        return self.predict_many(version, [record], history)[0]
 
-    def predict_many(self, version: ModelVersion, transactions) -> list[ModelOutput]:
-        names = version.feature_schema_json
-        rows = []
-        required = set(names)
-        allowed = set(FEATURES)
-        for amount, features in transactions:
-            values = {**features, "Amount": amount}
-            missing, extra = sorted(required - values.keys()), sorted(values.keys() - allowed)
-            if missing or extra:
-                raise AppError(422, "feature_mismatch", f"Thiếu đặc trưng {missing}. Thừa đặc trưng {extra}.")
-            rows.append([values[name] for name in names])
+    def predict_many(self, version: ModelVersion, records: list[dict], history=None) -> list[ModelOutput]:
+        """records: các giao dịch theo cột gốc (cần TransactionDT, TransactionAmt). history: giao dịch trước đó."""
+        allowed = set(version.feature_schema_json)
+        for record in records:
+            extra = sorted(record.keys() - allowed)
+            if extra or TIME_FIELD not in record or AMOUNT_FIELD not in record:
+                raise AppError(422, "feature_mismatch", f"Thiếu TransactionDT/TransactionAmt hoặc có cột lạ {extra[:5]}.")
         try:
-            return self._infer(version, rows)
+            return self._infer(version, records, history)
+        except AppError:
+            raise
         except Exception as exc:
             logger.exception("Không thể suy luận với model_version_id=%s", version.id)
-            raise AppError(503, "model_unavailable", "Không thể sử dụng artifact của mô hình.") from exc
+            raise AppError(503, "model_unavailable", "Không thể sử dụng gói mô hình.") from exc
 
-    def _infer(self, version: ModelVersion, rows: list[list[float]]) -> list[ModelOutput]:
+    def _infer(self, version: ModelVersion, records: list[dict], history) -> list[ModelOutput]:
         import numpy as np
+        import pandas as pd
 
-        kind = version.metadata_json["kind"]
-        model, threshold, names = read_model(self.root, kind, version.metadata_json["sha256"])
-        if names != version.feature_schema_json:
-            raise ValueError("Schema trong registry khác schema của artifact.")
-        inputs = np.asarray(rows, dtype=np.float64)
-        if not np.isfinite(inputs).all():
-            raise ValueError("Đặc trưng chứa giá trị không hữu hạn.")
-        if kind in ANOMALY_MODELS:
-            scores = -model.score_samples(inputs)
-            if not np.isfinite(scores).all():
-                raise ValueError("Điểm bất thường không hữu hạn.")
-            return [ModelOutput(threshold=threshold, raw_score=float(score)) for score in scores]
-
-        probabilities = model.predict_proba(inputs)[:, 1]
-        if not np.all((0 <= probabilities) & (probabilities <= 1)):
-            raise ValueError("Xác suất từ mô hình ngoài miền [0, 1].")
-        if not version.calibrator_path:
-            return [ModelOutput(threshold=threshold, predicted_prob=float(p)) for p in probabilities]
-        clipped = np.clip(probabilities, 1e-6, 1 - 1e-6)
-        logits = np.log(clipped / (1 - clipped)).reshape(-1, 1)
-        if version.calibrator_path == PLATT_REPORT:
-            from scipy.special import expit
-
-            coef, intercept = read_platt_report(self.research_root, kind, version.metadata_json["calibrator_sha256"])
-            calibrated = expit(logits[:, 0].astype(np.float64) * coef + intercept)
-        else:
-            calibrator = read_calibrator(self.root, kind, version.metadata_json["calibrator_sha256"])
-            calibrated = calibrator.predict_proba(logits)[:, 1]
-        if not np.all((0 <= calibrated) & (calibrated <= 1)):
-            raise ValueError("Xác suất hiệu chỉnh ngoài miền [0, 1].")
-        return [ModelOutput(threshold=threshold, predicted_prob=float(p), calibrated_prob=float(q))
-                for p, q in zip(probabilities, calibrated, strict=True)]
+        model = scorer(self.root, self.code_root, version.metadata_json["sha256"])
+        categorical = model.pkg["cat_maps"]
+        for record in records:
+            for key, value in record.items():
+                if isinstance(value, str) and key not in categorical:
+                    try:
+                        record[key] = float(value)
+                    except ValueError:
+                        raise AppError(422, "feature_type", f"Cột {key} phải là số.") from None
+        frame = pd.DataFrame.from_records(records)
+        out = model.score(frame, history=history)
+        p = out["p_fraud"].to_numpy(np.float64)
+        raw = out["score_raw"].to_numpy(np.float64)
+        if not np.all(np.isfinite(p) & (p >= 0) & (p <= 1) & np.isfinite(raw)):
+            raise ValueError("Xác suất ngoài miền [0, 1].")
+        # predicted_prob: xác suất thô (ngưỡng F1 của gói áp lên giá trị này); calibrated_prob: xác suất cuối để ra quyết định
+        threshold = float(model.pkg["f1_threshold"])
+        return [ModelOutput(threshold=threshold, predicted_prob=float(r), calibrated_prob=float(v)) for r, v in zip(raw, p)]

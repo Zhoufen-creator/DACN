@@ -70,9 +70,10 @@ def bootstrap(db: Session):
 
     for values in (
         dict(name="Ngưỡng từ artifact", version=1, decision_method=PolicyMethod.ARTIFACT_THRESHOLD),
-        *(dict(name=f"Kịch bản {scenario}", version=1, decision_method=PolicyMethod.EXPECTED_COST,
-               review_cost=review, false_block_cost=block, detect_rate=ANALYST_RECALL)
-          for scenario, (review, block) in SCENARIOS.items()),
+        *(dict(name=f"Chi phí {scenario}", version=1, decision_method=PolicyMethod.EXPECTED_COST,
+               review_cost=costs["review"], block_margin=costs["margin"], block_churn=costs["churn"],
+               block_s_bar=costs["s_bar"], detect_rate=ANALYST_RECALL)
+          for scenario, costs in SCENARIOS.items()),
     ):
         policies.insert_default(db, **values, is_simulation_assumption=True, is_active=True, updated_by=admin.id)
     db.commit()

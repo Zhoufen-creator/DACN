@@ -21,11 +21,17 @@ class PolicyConfig(Timestamped, Base):
         CheckConstraint("detect_rate BETWEEN 0 AND 1", name="policy_detect_rate"),
         CheckConstraint("max_review_limit >= 0", name="policy_review_limit"),
         CheckConstraint(
-            "(decision_method = 'ARTIFACT_THRESHOLD' AND review_cost IS NULL AND "
-            "false_block_cost IS NULL AND detect_rate IS NULL AND max_review_limit IS NULL) OR "
-            "(decision_method = 'EXPECTED_COST' AND review_cost IS NOT NULL AND "
-            "false_block_cost IS NOT NULL AND detect_rate IS NOT NULL)",
+            "(decision_method = 'ARTIFACT_THRESHOLD' AND review_cost IS NULL AND false_block_cost IS NULL AND "
+            "detect_rate IS NULL AND max_review_limit IS NULL AND block_margin IS NULL) OR "
+            "(decision_method = 'EXPECTED_COST' AND review_cost IS NOT NULL AND detect_rate IS NOT NULL AND "
+            "(false_block_cost IS NOT NULL OR block_margin IS NOT NULL))",
             name="policy_method_parameters",
+        ),
+        CheckConstraint(
+            "(block_margin IS NULL AND block_churn IS NULL AND block_s_bar IS NULL) OR "
+            "(block_margin BETWEEN 0 AND 1 AND block_churn BETWEEN 0 AND 1 AND block_s_bar >= 0 "
+            "AND block_s_bar < 'Infinity'::float8)",
+            name="policy_block_formula",
         ),
     )
 
@@ -40,5 +46,9 @@ class PolicyConfig(Timestamped, Base):
     false_block_cost: Mapped[float | None] = mapped_column(Float)
     detect_rate: Mapped[float | None] = mapped_column(Float)
     max_review_limit: Mapped[int | None]
+    # Chặn nhầm theo số tiền: block_margin x (Amount + block_churn x block_s_bar). Để trống thì dùng false_block_cost cố định.
+    block_margin: Mapped[float | None] = mapped_column(Float)
+    block_churn: Mapped[float | None] = mapped_column(Float)
+    block_s_bar: Mapped[float | None] = mapped_column(Float)
     is_active: Mapped[bool]
     updated_by: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)

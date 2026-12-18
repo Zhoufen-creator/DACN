@@ -3,6 +3,7 @@ from itertools import groupby
 from math import isfinite
 
 from app.models.predictions import Decision
+from app.integrations.decision import false_block_cost
 from app.models.policies import PolicyMethod
 
 
@@ -22,11 +23,15 @@ def average_precision(scores):
 
 
 def aggregate_results(db_rows, threshold, policy):
+    """Tổng hợp một đợt chấm điểm. Điểm xếp hạng (PR-AUC) là xác suất gian lận cuối cùng của mô hình.
+    outcomes: số giao dịch theo (quyết định, nhãn thực tế) khi có nhãn."""
     counts = Counter()
+    outcomes = Counter()
     scores = []
+    ranked = []
     brier = []
     total = labelled = false_blocks = 0
-    expected = actual = 0.0
+    expected = actual = fraud_amount = 0.0
     expected_rows = actual_rows = 0
 
     for row, tx in db_rows:
@@ -41,9 +46,15 @@ def aggregate_results(db_rows, threshold, policy):
         if label is None:
             continue
         labelled += 1
+        fraud_amount += label * tx.amount
+        if action is not None:
+            outcomes[f"{action}_{'FRAUD' if label else 'LEGIT'}"] += 1
         score = row.raw_score if row.raw_score is not None else row.predicted_prob
         if score is not None:
             scores.append((score, label))
+        ranking = row.calibrated_prob if row.calibrated_prob is not None else score
+        if ranking is not None:
+            ranked.append((ranking, label))
         if row.calibrated_prob is not None:
             brier.append((row.calibrated_prob - label) ** 2)
         false_blocks += int(action == Decision.RECOMMEND_BLOCK and label == 0)
@@ -51,7 +62,7 @@ def aggregate_results(db_rows, threshold, policy):
             if action == Decision.APPROVE:
                 actual += label * tx.amount
             elif action == Decision.RECOMMEND_BLOCK:
-                actual += (1 - label) * policy.false_block_cost
+                actual += (1 - label) * false_block_cost(policy, tx.amount)
             else:
                 actual += policy.review_cost + (1 - policy.detect_rate) * label * tx.amount
             actual_rows += 1
@@ -71,7 +82,7 @@ def aggregate_results(db_rows, threshold, policy):
             "precision": (tp / (tp + fp) if tp + fp else 0.0) if has_threshold else None,
             "recall": (tp / (tp + fn) if tp + fn else 0.0) if has_threshold else None,
             "f1": (2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else 0.0) if has_threshold else None,
-            "pr_auc_average_precision": average_precision(scores),
+            "pr_auc_average_precision": average_precision(ranked),
             "confusion_matrix": {"tn": tn, "fp": fp, "fn": fn, "tp": tp} if has_threshold else None,
             "brier": sum(brier) / len(brier) if brier else None,
         },
@@ -81,5 +92,10 @@ def aggregate_results(db_rows, threshold, policy):
             "expected_cost": expected if total and expected_rows == total and isfinite(expected) else None,
             "simulated_labelled_cost": actual if actual_rows and isfinite(actual) else None,
             "simulated_cost_rows": actual_rows,
+            # chi phí nếu duyệt hết = tổng tiền gian lận; dùng để tính mức giảm chi phí
+            "approve_all_cost": fraud_amount if labelled else None,
+            "outcomes": {f"{action}_{kind}": outcomes[f"{action}_{kind}"] for action in Decision
+                         for kind in ("FRAUD", "LEGIT")} if labelled else None,
+            "fraud_rate": (sum(label for _, label in ranked) / len(ranked)) if ranked else None,
         },
     }

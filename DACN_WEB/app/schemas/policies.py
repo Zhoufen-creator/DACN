@@ -14,6 +14,9 @@ class PolicyOut(Output):
     is_simulation_assumption: bool
     review_cost: float | None
     false_block_cost: float | None
+    block_margin: float | None
+    block_churn: float | None
+    block_s_bar: float | None
     detect_rate: float | None
     max_review_limit: int | None
     is_active: bool

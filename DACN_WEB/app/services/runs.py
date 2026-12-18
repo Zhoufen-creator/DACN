@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.database import engine
 from app.core.config import settings
 from app.core.errors import AppError
-from app.integrations.ml import NotebookAdapter
+from app.integrations.ml import NotebookAdapter, to_record
 from app.models.predictions import Decision, ReviewStatus
 from app.models.registry import ModelVersion
 from app.models.policies import PolicyConfig, PolicyMethod
@@ -20,13 +20,14 @@ from app.repositories.records import add, find, get_record, list_records
 from app.schemas.predictions import PredictionOut
 from app.schemas.runs import RunOut
 from app.services.audit import record
+from app.services.history import history_for
 from app.services.metrics import aggregate_results
 from app.services.predictions import evaluate_transaction, make_prediction
 from app.services.registry import assert_model_ready
 
 logger = logging.getLogger(__name__)
 LIVE = (TestStatus.PENDING, TestStatus.RUNNING)
-CHUNK = 32
+CHUNK = 256
 
 
 def start(db, user, data, *, group_config=None):
@@ -126,7 +127,10 @@ def next_step(db, now):
             adapter = NotebookAdapter(runtime.artifact_root, research_root=runtime.dacn_root)
             start_time = perf_counter()
             try:
-                outputs = adapter.predict_many(model, [(tx.amount, tx.features_json) for tx in transactions])
+                records = [to_record(tx.amount, tx.source_transaction_time, tx.features_json) for tx in transactions]
+                history = history_for(db, row.dataset_reference, transactions[0].id,
+                                      [tx.features_json.get("card1") for tx in transactions])
+                outputs = adapter.predict_many(model, records, history)
             except AppError as exc:
                 if exc.status_code != 422:
                     raise
@@ -134,7 +138,7 @@ def next_step(db, now):
         for index, tx in enumerate(transactions):
             try:
                 prediction = (make_prediction(tx, model, policy, outputs[index], row.id, capacity is not None)
-                              if outputs is not None else evaluate_transaction(tx, model, policy, row.id, capacity is not None))
+                              if outputs is not None else evaluate_transaction(db, tx, model, policy, row.id, capacity is not None))
             except AppError as exc:
                 if exc.status_code != 422:
                     raise

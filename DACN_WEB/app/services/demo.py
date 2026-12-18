@@ -7,7 +7,8 @@ from app.core.config import settings
 from app.core.errors import AppError
 from app.integrations import research_data
 from app.integrations.decision import ANALYST_RECALL, SCENARIOS, decide
-from app.integrations.ml import FEATURES, MODEL_LABELS, NotebookAdapter, artifact_paths
+from app.integrations.ml import (AMOUNT_FIELD, ID_FIELD, LABEL_FIELD, MODEL_LABELS, TIME_FIELD, NotebookAdapter,
+                                 artifact_paths, to_record)
 from app.models.registry import ModelVersion
 from app.models.runs import TestStatus
 from app.repositories import demo, registry, transactions
@@ -52,8 +53,10 @@ def update_settings(db, user, data):
 
 
 def scenario_policy(db, scenario):
-    policy = demo.policy(db, f"Kịch bản {scenario}")
-    if policy is None or (policy.review_cost, policy.false_block_cost, policy.detect_rate) != (*SCENARIOS[scenario], ANALYST_RECALL):
+    policy, costs = demo.policy(db, f"Chi phí {scenario}"), SCENARIOS[scenario]
+    expected = (costs["review"], costs["margin"], costs["churn"], costs["s_bar"], ANALYST_RECALL)
+    if policy is None or (policy.review_cost, policy.block_margin, policy.block_churn, policy.block_s_bar,
+                          policy.detect_rate) != expected:
         raise AppError(503, "policy_unavailable", "Chưa có cấu hình chi phí nghiên cứu.")
     return policy
 
@@ -67,40 +70,67 @@ def select_policy(db, model, cost_policy):
     return policy
 
 
+STUDY_REPORT = "results/IEEE/eval/eval_metrics.json"
+STUDY_MODEL = "Hybrid v2"   # tên dòng của mô hình chính trong báo cáo
+
+
 def research_status():
     import json
 
     config = settings()
     study = []
-    for name, label in MODEL_LABELS.items():
-        source = f"results/{name}_metrics.json"
-        try:
-            report = json.loads((config.dacn_root / source).read_text(encoding="utf-8"))
-            metrics = report["time_split" if name == "isolation_forest_selected" else "metrics"]
-            study.append({"name": label, "source": source, "metrics": {
-                key: value for key, value in metrics.items() if isinstance(value, (int, float)) and isfinite(value)
-            }})
-        except (OSError, ValueError, KeyError, TypeError):
-            continue
-    return {"dataset_present": research_data.dataset_path().is_file(), "split_counts": research_data.SPLIT_COUNTS,
+    try:
+        report = json.loads((config.dacn_root / STUDY_REPORT).read_text(encoding="utf-8"))
+        row = next(item for item in report["test_probability"] if item["mô hình"] == STUDY_MODEL)
+        rows, frauds = research_data.SPLIT_COUNTS[2]
+        metrics = {"pr_auc": row["PR-AUC"], "roc_auc": row["ROC-AUC"], "baseline_pr_auc": frauds / rows}
+        policies = []
+        for scenario, costs in report["scenarios"].items():
+            item = next((p for p in report["policies"]
+                         if p["kịch bản"] == costs["label"] and p["chính sách"] == STUDY_MODEL), None)
+            if item is None:
+                continue
+            caught, review_hit = item["gian lận bắt được"], item["review đúng"]
+            policies.append({
+                "scenario": scenario, "review_cost": costs["review"], "review_minutes": SCENARIOS[scenario]["minutes"],
+                "margin": costs["margin"], "churn": costs["churn"], "s_bar": costs["s_bar"],
+                "default": scenario == report.get("default_scenario"),
+                "cost_reduction": item["giảm so với duyệt hết (%)"] / 100, "caught": caught,
+                "missed": item["gian lận bỏ sót"], "false_review": item["review nhầm"], "false_block": item["chặn nhầm"],
+                "review": review_hit + item["review nhầm"], "block": item["block đúng"] + item["chặn nhầm"],
+                "approve": rows - review_hit - item["review nhầm"] - item["block đúng"] - item["chặn nhầm"],
+            })
+        study.append({"name": MODEL_LABELS["ieee"], "source": STUDY_REPORT, "policies": policies,
+                      "metrics": {key: value for key, value in metrics.items() if isfinite(value)}})
+    except (OSError, ValueError, KeyError, TypeError, StopIteration):
+        pass
+    return {"dataset_present": research_data.dataset_path().is_file(),
+            "history_present": research_data.history_path().is_file(),
+            "dataset_file": research_data.TEST_FILE, "history_file": research_data.HISTORY_FILE,
+            "split_counts": research_data.SPLIT_COUNTS,
             "artifacts": [{"name": label, "path": artifact_paths(name)[0],
                            "present": (config.artifact_root / artifact_paths(name)[0]).is_file()}
                           for name, label in MODEL_LABELS.items()], "study": study}
 
 
-def insert_test(db, key, test):
+def test_row(test, number):
+    """Dòng thứ number (đếm từ 1) của tập Test -> bản ghi để lưu vào bảng giao dịch."""
+    row = test.iloc[number - 1]
+    features = research_data.row_record(row)
+    amount, time = float(features.pop(AMOUNT_FIELD)), float(features.pop(TIME_FIELD))
+    return {"source_type": "RESEARCH_TEST", "source_reference": f"TransactionID {int(row[ID_FIELD])}",
+            "amount": amount, "source_transaction_time": time, "features_json": features,
+            "ground_truth_class": int(row[LABEL_FIELD]), "evaluation_only": True, "source_row": number}
+
+
+def insert_test(db, key, test, upto):
+    """Lưu upto dòng đầu của tập Test (theo thứ tự thời gian). Chỉ thêm phần còn thiếu."""
     lock_scope(db, 305)
-    if transactions.dataset_bounds(db, key)[0] == len(test):
-        return
-    for start in range(0, len(test), 500):
-        rows = []
-        for number, (time, *values) in enumerate(test.iloc[start:start + 500].itertuples(index=False, name=None), start + 1):
-            *features, amount, label = values
-            rows.append({"dataset_key": key, "dataset_name": research_data.DATASET_NAME, "source_row": number,
-                         "source_type": "RESEARCH_TEST", "source_reference": f"Test #{number}",
-                         "amount": float(amount), "source_transaction_time": float(time),
-                         "features_json": dict(zip(FEATURES[:-1], map(float, features), strict=True)),
-                         "ground_truth_class": int(label), "evaluation_only": True})
+    upto = min(upto, len(test))
+    have = transactions.dataset_bounds(db, key)[0]
+    for start in range(have + 1, upto + 1, 500):
+        rows = [{**test_row(test, number), "dataset_key": key, "dataset_name": research_data.DATASET_NAME}
+                for number in range(start, min(start + 500, upto + 1))]
         transactions.insert_rows(db, rows)
 
 
@@ -122,7 +152,7 @@ def start(db, user, data):
     digest_confirmed = False
     if replay:
         key, digest, digest_confirmed, test = research_data.info()
-        insert_test(db, key, test)
+        insert_test(db, key, test, data.limit or len(test))
         label = "Phát lại tập Test"
     else:
         key = data.dataset_key
@@ -206,9 +236,25 @@ def results(db, group_id, limit, offset, reveal, differences, newest):
 
 def test_rows(offset, limit):
     _, _, _, test = research_data.info()
-    return {"total": len(test), "rows": [{"test_row": offset + index, "amount": amount, "time": time}
-            for index, (time, amount) in enumerate(test.iloc[offset:offset + limit][["Time", "Amount"]]
-                                                   .itertuples(index=False, name=None), 1)]}
+    part = test.iloc[offset:offset + limit][[ID_FIELD, TIME_FIELD, AMOUNT_FIELD]]
+    return {"total": len(test), "rows": [{"test_row": offset + index, "transaction_id": int(tx_id), "amount": float(amount),
+                                          "time": float(time)}
+            for index, (tx_id, time, amount) in enumerate(part.itertuples(index=False, name=None), 1)]}
+
+
+def test_history(test, number, card1):
+    """Lịch sử cho dòng thứ number của tập Test: giao dịch trước giai đoạn Test + các dòng Test đứng trước."""
+    import pandas as pd
+
+    from app.integrations.ml import HISTORY_COLUMNS
+
+    import numpy as np
+
+    base = research_data.history_before_test()
+    before = test.iloc[:number - 1][HISTORY_COLUMNS]
+    before = before[before["card1"] == card1].astype({c: np.float32 for c in HISTORY_COLUMNS[1:]})
+    return pd.concat([base[base["card1"] == card1], before.astype({c: np.float64 for c in HISTORY_COLUMNS[1:]})],
+                     ignore_index=True)
 
 
 def what_if(db, data):
@@ -218,10 +264,11 @@ def what_if(db, data):
     _, _, _, test = research_data.info()
     if data.test_row > len(test):
         raise AppError(404, "test_row_not_found", "Không tìm thấy giao dịch trong tập Test.")
-    tx = test.iloc[data.test_row - 1]
-    original_amount = float(tx["Amount"])
+    row = test_row(test, data.test_row)
+    original_amount = row["amount"]
     changed_amount = original_amount if data.amount is None else data.amount
-    features = {name: float(tx[name]) for name in FEATURES[:-1]}
+    features = row["features_json"]
+    history = test_history(test, data.test_row, features.get("card1"))
     original_scenario = demo.config(db).scenario
     original_policy, changed_policy = scenario_policy(db, original_scenario), scenario_policy(db, data.scenario)
     config = settings()
@@ -229,10 +276,9 @@ def what_if(db, data):
     result = []
     for model in models:
         began = perf_counter()
-        inputs = [(original_amount, features)]
-        if changed_amount != original_amount:
-            inputs.append((changed_amount, features))
-        outputs = adapter.predict_many(model, inputs)
+        # chấm riêng từng phiên bản để bản giả định không bị tính là giao dịch trước của bản gốc
+        outputs = [adapter.predict(model, to_record(amount, row["source_transaction_time"], features), history)
+                   for amount in dict.fromkeys([original_amount, changed_amount])]
         inference_ms = (perf_counter() - began) * 1000
         values = []
         for output, amount, policy in ((outputs[0], original_amount, original_policy), (outputs[-1], changed_amount, changed_policy)):

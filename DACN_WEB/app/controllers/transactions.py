@@ -68,14 +68,14 @@ async def upload_csv(
         raise AppError(422, "csv_name", "Tên nguồn dữ liệu trống.")
     size = request.headers.get("content-length", "")
     if size.isascii() and size.isdigit() and (len(size) > 20 or int(size) > MAX_BYTES):
-        raise AppError(413, "csv_size", "Kích thước CSV tối đa là 16 MiB.")
+        raise AppError(413, "csv_size", "Kích thước CSV tối đa là 256 MiB.")
     total = 0
     digest = sha256()
     with SpooledTemporaryFile(max_size=1024 * 1024) as spool:
         async for chunk in request.stream():
             total += len(chunk)
             if total > MAX_BYTES:
-                raise AppError(413, "csv_size", "Kích thước CSV tối đa là 16 MiB.")
+                raise AppError(413, "csv_size", "Kích thước CSV tối đa là 256 MiB.")
             digest.update(chunk)
             spool.write(chunk)
         spool.seek(0)

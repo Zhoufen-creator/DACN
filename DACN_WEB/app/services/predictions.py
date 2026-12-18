@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.errors import AppError
 from app.integrations.decision import decide
-from app.integrations.ml import NotebookAdapter
+from app.integrations.ml import NotebookAdapter, to_record
 from app.models.predictions import Decision, Prediction, ReviewStatus
 from app.models.registry import ModelVersion
 from app.models.policies import PolicyConfig
@@ -48,7 +48,7 @@ def predict(db: Session, data: Predict, user):
         model = resolve(db, ModelVersion, data.model_version_id, registry.default_models, "mô hình")
         policy = resolve(db, PolicyConfig, data.policy_id, policies.default_thresholds, "chính sách")
     assert_model_ready(model)
-    prediction = evaluate_transaction(transaction, model, policy)
+    prediction = evaluate_transaction(db, transaction, model, policy)
     add(db, prediction)
     db.commit()
     db.refresh(prediction)
@@ -66,10 +66,14 @@ def detail(db, prediction_id, user):
     return row
 
 
-def evaluate_transaction(transaction, model, policy, run_id=None, defer_capacity=False):
+def evaluate_transaction(db, transaction, model, policy, run_id=None, defer_capacity=False):
+    from app.services.history import history_for
+
     config = settings()
     adapter = NotebookAdapter(config.artifact_root, research_root=config.dacn_root)
-    output = adapter.predict(model, transaction.amount, transaction.features_json)
+    record = to_record(transaction.amount, transaction.source_transaction_time, transaction.features_json)
+    history = history_for(db, transaction.dataset_key, transaction.id, [transaction.features_json.get("card1")])
+    output = adapter.predict(model, record, history)
     return make_prediction(transaction, model, policy, output, run_id, defer_capacity)
 
 

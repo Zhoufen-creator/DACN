@@ -13,7 +13,7 @@ class RunInput(Input):
     model_version_id: int = Field(ge=1, le=2_147_483_647)
     policy_id: int = Field(ge=1, le=2_147_483_647)
     limit: int = Field(default=100, ge=1, le=1_000_000)
-    rate: FiniteFloat = Field(default=1, ge=0.1, le=5)
+    rate: FiniteFloat = Field(default=1, ge=0.1, le=10)
     review_limit: int | None = Field(default=None, ge=0, le=1_000_000)
 
 
